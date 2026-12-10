@@ -6,6 +6,7 @@ using System.Windows;
 using CacheSweep.App.Localization;
 using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Platform;
+using CacheSweep.Core.Projects;
 using CacheSweep.Core.Rules;
 using CacheSweep.Core.Scanning;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,7 +30,9 @@ public sealed partial class MainViewModel : ObservableObject
         var expander = new PathExpander(fileSystem);
         var recycleBin = new WindowsRecycleBin();
         _scanner = new Scanner(fileSystem, expander, recycleBin);
-        _cleaner = new Cleaner(fileSystem, expander, recycleBin, new PathGuard(ProtectedFolders.FromSystem()));
+        var guard = new PathGuard(ProtectedFolders.FromSystem());
+        _cleaner = new Cleaner(fileSystem, expander, recycleBin, guard);
+        Projects = new ProjectsViewModel(new ProjectFinder(fileSystem, recycleBin, guard), _cleaner);
         _rules = RuleLoader.Load(AppContext.BaseDirectory);
 
         Status = _rules.Warnings.Count > 0
@@ -40,6 +43,7 @@ public sealed partial class MainViewModel : ObservableObject
         UpdateSelectedTotal();
     }
 
+    public ProjectsViewModel Projects { get; }
     public ObservableCollection<RuleItemViewModel> Items { get; } = [];
 
     [ObservableProperty] private RuleItemViewModel? _selectedItem;

@@ -48,4 +48,39 @@ File yang dihapus tidak masuk Recycle Bin dan tidak bisa dikembalikan.</value></
   <data name="RestartAsAdmin" xml:space="preserve"><value>Jalankan ulang sebagai Administrator</value></data>
   <data name="ElevationCancelled" xml:space="preserve"><value>Jalankan ulang dibatalkan.</value></data>
   <data name="ElevationFailed" xml:space="preserve"><value>Tidak bisa menjalankan ulang sebagai Administrator: {0}</value></data>
+  <data name="TabCache" xml:space="preserve"><value>Cache</value></data>
+  <data name="TabProjects" xml:space="preserve"><value>Proyek lama</value></data>
+  <data name="ProjectsIntro" xml:space="preserve"><value>Cari folder build (node_modules, bin, obj, build, dan sejenisnya) di proyek yang sudah lama tidak diubah. Folder itu bisa dibuat ulang dengan build atau install. Pencarian tidak mengubah apa pun.</value></data>
+  <data name="ProjectsReady" xml:space="preserve"><value>Tambahkan folder yang berisi proyekmu, lalu tekan Cari.</value></data>
+  <data name="ProjectsPickTitle" xml:space="preserve"><value>Pilih folder yang berisi proyek</value></data>
+  <data name="ProjectsAddRoot" xml:space="preserve"><value>Tambah folder…</value></data>
+  <data name="ProjectsRemoveRoot" xml:space="preserve"><value>Hapus dari daftar</value></data>
+  <data name="ProjectsAgeBefore" xml:space="preserve"><value>Hanya proyek yang tidak diubah lebih dari</value></data>
+  <data name="ProjectsAgeAfter" xml:space="preserve"><value>hari</value></data>
+  <data name="ProjectsSearch" xml:space="preserve"><value>Cari</value></data>
+  <data name="ProjectsSearching" xml:space="preserve"><value>Memeriksa {0}</value></data>
+  <data name="ProjectsNone" xml:space="preserve"><value>Tidak ada folder build di proyek yang tidak diubah lebih dari {0} hari.</value></data>
+  <data name="ProjectsFound" xml:space="preserve"><value>{0} folder build ditemukan, total {1}.</value></data>
+  <data name="ProjectsCancelled" xml:space="preserve"><value>Pencarian dibatalkan.</value></data>
+  <data name="ProjectDetails" xml:space="preserve"><value>Proyek {0} · terakhir diubah {1} · {2} file</value></data>
+  <data name="ProjectNeverModified" xml:space="preserve"><value>tidak diketahui</value></data>
+  <data name="ProjectsSelectAll" xml:space="preserve"><value>Pilih semua</value></data>
+  <data name="ProjectsSelectedTotal" xml:space="preserve"><value>{0} terpilih</value></data>
+  <data name="ProjectsMove" xml:space="preserve"><value>Pindahkan ke Recycle Bin</value></data>
+  <data name="ProjectsMoving" xml:space="preserve"><value>Memindahkan {0} ({1} dari {2})…</value></data>
+  <data name="ProjectsConfirm" xml:space="preserve"><value>Pindahkan {0} folder ({1}) ke Recycle Bin?
+
+{2}
+
+Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau menghapus permanen (misalnya folder terlalu besar), jawab "No" supaya folder tetap aman. Ruang disk baru bertambah setelah Recycle Bin dikosongkan.</value></data>
+  <data name="ProjectsConfirmMore" xml:space="preserve"><value>• …dan {0} folder lainnya</value></data>
+  <data name="ProjectsSummary" xml:space="preserve"><value>{0} dipindahkan ke Recycle Bin: {1} folder berhasil, {2} dilewati. Ruang disk baru bertambah setelah Recycle Bin dikosongkan.</value></data>
+  <data name="ProjectsSummaryCancelled" xml:space="preserve"><value>Pemindahan dibatalkan. {0} sempat dipindahkan: {1} folder berhasil, {2} dilewati.</value></data>
+  <data name="ProjectsSeeLog" xml:space="preserve"><value>Alasan folder dilewati ada di log: {0}</value></data>
+  <data name="BlockProtected" xml:space="preserve"><value>Dilindungi: ada di Documents, Desktop, OneDrive, atau lokasi lain yang tidak boleh disentuh.</value></data>
+  <data name="BlockContainsLink" xml:space="preserve"><value>Berisi junction atau symlink (misalnya dari pnpm), jadi tidak dipindahkan.</value></data>
+  <data name="BlockContainsGit" xml:space="preserve"><value>Berisi folder .git, jadi tidak dipindahkan.</value></data>
+  <data name="BlockNoRecycleBin" xml:space="preserve"><value>Drive ini tidak punya Recycle Bin, jadi tidak dipindahkan.</value></data>
+  <data name="BlockUnreadable" xml:space="preserve"><value>Sebagian isinya tidak bisa dibaca, jadi tidak dipindahkan.</value></data>
+  <data name="BlockPathTooLong" xml:space="preserve"><value>Berisi path lebih dari 260 karakter yang tidak muat di Recycle Bin, jadi tidak dipindahkan.</value></data>
 </root>

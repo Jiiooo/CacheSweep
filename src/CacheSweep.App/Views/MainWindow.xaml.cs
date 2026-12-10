@@ -20,6 +20,11 @@ public partial class MainWindow : Window
             viewModel.CleanCancelCommand.Execute(null);
             e.Cancel = true;
         }
+        else if (DataContext is MainViewModel { Projects.IsMoving: true } main)
+        {
+            main.Projects.MoveCancelCommand.Execute(null);
+            e.Cancel = true;
+        }
 
         base.OnClosing(e);
     }
