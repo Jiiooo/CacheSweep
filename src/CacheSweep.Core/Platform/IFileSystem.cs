@@ -1,6 +1,6 @@
 namespace CacheSweep.Core.Platform;
 
-/// <summary>Thin read-only view of the file system, so scanning can be tested in a sandbox.</summary>
+/// <summary>Thin view of the file system, so scanning and cleaning can be tested in a sandbox.</summary>
 public interface IFileSystem
 {
     /// <summary>The file or folder at <paramref name="path"/>, or null if it does not exist.</summary>
@@ -8,6 +8,12 @@ public interface IFileSystem
 
     /// <summary>Direct children of a folder. Reparse points and inaccessible entries are left out.</summary>
     IEnumerable<FileSystemInfo> Enumerate(string directory, string pattern = "*");
+
+    /// <summary>Permanently deletes one file. Read-only and locked files throw.</summary>
+    void DeleteFile(string path);
+
+    /// <summary>Removes a folder only if it is empty; throws otherwise.</summary>
+    void DeleteEmptyDirectory(string path);
 }
 
 public sealed class PhysicalFileSystem : IFileSystem
@@ -32,4 +38,8 @@ public sealed class PhysicalFileSystem : IFileSystem
 
     public IEnumerable<FileSystemInfo> Enumerate(string directory, string pattern = "*") =>
         new DirectoryInfo(directory).EnumerateFileSystemInfos(pattern, Options);
+
+    public void DeleteFile(string path) => File.Delete(path);
+
+    public void DeleteEmptyDirectory(string path) => Directory.Delete(path, recursive: false);
 }

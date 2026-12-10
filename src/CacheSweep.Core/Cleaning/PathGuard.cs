@@ -71,7 +71,8 @@ public sealed class PathGuard(ProtectedFolders folders)
         if (!(IsInside(path, target) || (allowTarget && Same(path, target))))
             return false;
 
-        return !IsProtected(path);
+        // A protected target is refused as a whole: emptying the profile folder is as bad as removing it.
+        return !IsProtected(path) && !IsProtected(target);
     }
 
     public bool IsProtected(string candidate)

@@ -9,6 +9,8 @@ public sealed class ScannerTests : IDisposable
     private sealed class FakeRecycleBin : IRecycleBin
     {
         public RecycleBinStats? Query() => new(500, 3);
+        public bool Empty() => throw new InvalidOperationException("Scanning must not empty.");
+        public bool Move(string path) => throw new InvalidOperationException("Scanning must not move.");
     }
 
     private readonly Sandbox _box = new();

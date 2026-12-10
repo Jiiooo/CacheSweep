@@ -1,11 +1,10 @@
-using System.Text.RegularExpressions;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Rules;
 
 namespace CacheSweep.Core.Scanning;
 
 /// <summary>Measures what each rule points at. Strictly read-only.</summary>
-public sealed partial class Scanner(
+public sealed class Scanner(
     IFileSystem fileSystem,
     PathExpander expander,
     IRecycleBin recycleBin,
@@ -45,22 +44,15 @@ public sealed partial class Scanner(
                 : new RuleScanResult { Rule = rule, TotalBytes = stats.Bytes, FileCount = stats.ItemCount };
         }
 
-        var paths = rule.Paths
-            .SelectMany(expander.Expand)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        if (rule.KeepNewest > 0)
-            paths = DropNewest(paths, rule.KeepNewest);
-
-        var tally = new Tally(_clock.GetUtcNow().UtcDateTime.AddDays(-rule.MinAgeDays), rule.MinAgeDays > 0);
+        var paths = RuleTargets.Resolve(rule, expander);
+        var tally = new Tally(new FileFilter(rule, _clock.GetUtcNow().UtcDateTime));
         foreach (var path in paths)
         {
             cancellationToken.ThrowIfCancellationRequested();
             switch (fileSystem.GetEntry(path))
             {
                 case DirectoryInfo directory:
-                    Walk(directory.FullName, rule.Pattern, tally, cancellationToken);
+                    Walk(directory.FullName, tally, cancellationToken);
                     break;
                 case FileInfo file:
                     tally.Add(file);
@@ -83,7 +75,7 @@ public sealed partial class Scanner(
         };
     }
 
-    private void Walk(string root, string pattern, Tally tally, CancellationToken cancellationToken)
+    private void Walk(string root, Tally tally, CancellationToken cancellationToken)
     {
         var pending = new Stack<string>();
         pending.Push(root);
@@ -93,14 +85,12 @@ public sealed partial class Scanner(
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                // The pattern filters file names only; every folder is still visited.
                 foreach (var entry in fileSystem.Enumerate(directory))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     if (entry is DirectoryInfo)
                         pending.Push(entry.FullName);
-                    else if (entry is FileInfo file &&
-                             (pattern == "*" || System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, file.Name)))
+                    else if (entry is FileInfo file && tally.Filter.MatchesName(file.Name))
                         tally.Add(file);
                 }
             }
@@ -111,30 +101,9 @@ public sealed partial class Scanner(
         }
     }
 
-    // "Newest" means the highest version number in the folder name; folders without one are never
-    // treated as old, because there is nothing to compare them with.
-    private static List<string> DropNewest(List<string> paths, int keep)
+    private sealed class Tally(FileFilter filter)
     {
-        var versioned = paths
-            .Select(p => (Path: p, Version: ParseVersion(System.IO.Path.GetFileName(p))))
-            .Where(p => p.Version is not null)
-            .ToList();
-
-        var kept = versioned.Select(p => p.Version!).Distinct().OrderDescending().Take(keep).ToHashSet();
-        return versioned.Where(p => !kept.Contains(p.Version!)).Select(p => p.Path).ToList();
-    }
-
-    private static Version? ParseVersion(string name)
-    {
-        var match = VersionPattern().Match(name);
-        return match.Success && Version.TryParse(match.Value, out var version) ? version : null;
-    }
-
-    [GeneratedRegex(@"\d+(\.\d+){1,3}")]
-    private static partial Regex VersionPattern();
-
-    private sealed class Tally(DateTime cutoff, bool filterByAge)
-    {
+        public FileFilter Filter => filter;
         public long Bytes;
         public long Files;
         public int Skipped;
@@ -144,7 +113,7 @@ public sealed partial class Scanner(
         {
             try
             {
-                if (filterByAge && file.LastWriteTimeUtc >= cutoff)
+                if (!filter.IsOldEnough(file.LastWriteTimeUtc))
                     return;
 
                 var length = file.Length;
