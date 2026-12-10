@@ -7,7 +7,8 @@ namespace CacheSweep.Core.Cleaning;
 public static class CleanLog
 {
     public static string DefaultDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CacheSweep", "logs");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+        "CacheSweep", "logs");
 
     /// <returns>The path of the log file.</returns>
     public static string Write(CleanReport report, string directory, DateTimeOffset time)

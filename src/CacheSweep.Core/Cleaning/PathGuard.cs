@@ -11,7 +11,9 @@ public sealed record ProtectedFolders
 
     public static ProtectedFolders FromSystem()
     {
-        static string Folder(Environment.SpecialFolder folder) => Environment.GetFolderPath(folder);
+        // DoNotVerify: a folder that does not exist yet must still be protected, not reported as "".
+        static string Folder(Environment.SpecialFolder folder) =>
+            Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
         static string? Variable(string name) => Environment.GetEnvironmentVariable(name);
 
         var windows = Folder(Environment.SpecialFolder.Windows);
