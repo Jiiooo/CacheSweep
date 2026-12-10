@@ -149,6 +149,11 @@ Aksi default untuk proyek lama: `RecycleBin`. Jangan pernah masuk ke folder `.gi
 - `Delete` menghapus **isi** folder target dari file paling dalam, lalu folder kosongnya. Folder target sendiri tetap ada.
 - Recycle Bin: P/Invoke `SHQueryRecycleBinW` dan `SHEmptyRecycleBinW` (tanpa dialog Windows dan tanpa suara).
 - Pindah ke Recycle Bin: `Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(..., RecycleOption.SendToRecycleBin)` atau `SHFileOperation`.
+- Cleaner mengekspansi ulang path aturan saat membersihkan, bukan memakai daftar dari hasil scan.
+- Target yang dirinya sendiri kena daftar larangan (misalnya aturan buatan pengguna yang menunjuk `%USERPROFILE%`) ditolak seluruhnya.
+- File read-only dihitung sebagai dilewati. Atributnya tidak diubah paksa.
+- Dengan `minAgeDays` atau `pattern`, folder kosong yang masih baru atau tidak terkait dibiarkan.
+- Aksi `RecycleBin` memindahkan file satu per satu, supaya setiap file melewati pemeriksaan yang sama. `EmptyRecycleBin` dijalankan paling awal, jadi file yang baru dipindahkan tetap bisa dikembalikan.
 - `CacheSweep.Core` tidak boleh bergantung pada WPF. Semua akses file lewat abstraksi tipis agar bisa dites di folder sandbox.
 
 ## 7. Tampilan (WPF)
