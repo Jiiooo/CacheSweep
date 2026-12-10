@@ -36,7 +36,7 @@ public sealed partial class MainViewModel : ObservableObject
         _rules = RuleLoader.Load(AppContext.BaseDirectory);
 
         Status = _rules.Warnings.Count > 0
-            ? Text.Format("RulesWarning", string.Join("; ", _rules.Warnings))
+            ? Text.Format("RulesWarning", string.Join("; ", _rules.Warnings.Select(Describe)))
             : Text.Get("Ready");
 
         RefreshDisk();
@@ -68,6 +68,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsBusy => IsScanning || IsCleaning;
     public bool IsIdle => !IsBusy;
+
+    private static string Describe(RuleWarning warning) =>
+        $"{RuleLoader.UserFileName}: {Text.Format("RuleWarning" + warning.Kind, warning.Detail)}";
 
     private bool CanScan() => !IsCleaning;
 
@@ -115,7 +118,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (progress.Result is null)
         {
-            Status = Text.Format("Scanning", progress.Rule.Name, progress.Completed + 1, progress.Total);
+            Status = Text.Format("Scanning", progress.Rule.Name.For("id"), progress.Completed + 1, progress.Total);
             return;
         }
 
@@ -191,7 +194,7 @@ public sealed partial class MainViewModel : ObservableObject
             ProgressPercent = expectedBytes > 0
                 ? Math.Min(100, 100.0 * p.RemovedBytes / expectedBytes)
                 : 100.0 * p.Index / p.Total;
-            Status = Text.Format("Cleaning", p.Rule.Name, p.Index + 1, p.Total, Size(p.RemovedBytes));
+            Status = Text.Format("Cleaning", p.Rule.Name.For("id"), p.Index + 1, p.Total, Size(p.RemovedBytes));
         });
 
         try

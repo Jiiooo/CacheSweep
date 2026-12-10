@@ -3,7 +3,19 @@ using System.Text.Json.Serialization;
 
 namespace CacheSweep.Core.Rules;
 
-public sealed record RuleLoadResult(IReadOnlyList<CleanupRule> Rules, IReadOnlyList<string> Warnings);
+public enum RuleWarningKind
+{
+    /// <summary>rules.user.json could not be read or parsed.</summary>
+    UserFileIgnored,
+
+    /// <summary>A rule in rules.user.json has no id.</summary>
+    MissingId
+}
+
+/// <summary>Worded by the UI in the user's language; <paramref name="Detail"/> is the system error, if any.</summary>
+public sealed record RuleWarning(RuleWarningKind Kind, string Detail = "");
+
+public sealed record RuleLoadResult(IReadOnlyList<CleanupRule> Rules, IReadOnlyList<RuleWarning> Warnings);
 
 /// <summary>Loads the built-in rules and merges the optional rules.user.json on top, matched by id.</summary>
 public static class RuleLoader
@@ -21,7 +33,7 @@ public static class RuleLoader
     public static RuleLoadResult Load(string? userDirectory)
     {
         string? userJson = null;
-        var warnings = new List<string>();
+        var warnings = new List<RuleWarning>();
 
         if (userDirectory is not null)
         {
@@ -34,7 +46,7 @@ public static class RuleLoader
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    warnings.Add($"{UserFileName}: {ex.Message}");
+                    warnings.Add(new(RuleWarningKind.UserFileIgnored, ex.Message));
                 }
             }
         }
@@ -54,7 +66,7 @@ public static class RuleLoader
     /// <summary>A broken user file is reported as a warning and ignored; the built-in rules still apply.</summary>
     public static RuleLoadResult Merge(string builtInJson, string? userJson)
     {
-        var warnings = new List<string>();
+        var warnings = new List<RuleWarning>();
         var rules = Parse(builtInJson);
 
         if (userJson is not null)
@@ -65,7 +77,7 @@ public static class RuleLoader
                 {
                     if (string.IsNullOrWhiteSpace(rule.Id))
                     {
-                        warnings.Add($"{UserFileName}: a rule without an id was ignored.");
+                        warnings.Add(new(RuleWarningKind.MissingId));
                         continue;
                     }
 
@@ -78,7 +90,7 @@ public static class RuleLoader
             }
             catch (JsonException ex)
             {
-                warnings.Add($"{UserFileName}: {ex.Message}");
+                warnings.Add(new(RuleWarningKind.UserFileIgnored, ex.Message));
             }
         }
 
@@ -96,6 +108,11 @@ public static class RuleLoader
         // Review-only and informational rules never carry a destructive action.
         Action = rule.Safety is Safety.ReviewOnly or Safety.Info ? CleanAction.None : rule.Action,
         Paths = rule.Paths ?? [],
+        // An explicit null in the file must not reach the UI.
+        Category = rule.Category ?? LocalizedText.Empty,
+        Name = rule.Name ?? LocalizedText.Empty,
+        Description = rule.Description ?? LocalizedText.Empty,
+        Consequence = rule.Consequence ?? LocalizedText.Empty,
         Pattern = string.IsNullOrWhiteSpace(rule.Pattern) ? "*" : rule.Pattern,
         MinAgeDays = Math.Max(0, rule.MinAgeDays),
         KeepNewest = Math.Max(0, rule.KeepNewest)

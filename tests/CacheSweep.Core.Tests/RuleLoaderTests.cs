@@ -28,7 +28,7 @@ public sealed class RuleLoaderTests
 
         var result = RuleLoader.Load(box.Root);
 
-        Assert.Equal("Mine", result.Rules.Single(r => r.Id == "npm-cache").Name);
+        Assert.Equal("Mine", result.Rules.Single(r => r.Id == "npm-cache").Name.For("en"));
         Assert.Contains(result.Rules, r => r.Id == "extra");
     }
 

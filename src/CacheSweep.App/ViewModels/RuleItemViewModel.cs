@@ -26,17 +26,17 @@ public sealed partial class RuleItemViewModel : ObservableObject
     [ObservableProperty]
     private CategoryViewModel? _category;
 
-    public string Name => Rule.Name;
+    public string Name => Rule.Name.For("id");
     public string CategoryName => Rule.Safety switch
     {
         Safety.ReviewOnly => Text.Get("GroupReview"),
         Safety.Info => Text.Get("GroupInfo"),
-        _ => Rule.Category
+        _ => Rule.Category.For("id")
     };
     public Safety Safety => Rule.Safety;
     public string SafetyText => Text.Get("Safety" + Rule.Safety);
-    public string Description => Rule.Description;
-    public string Consequence => Rule.Consequence;
+    public string Description => Rule.Description.For("id");
+    public string Consequence => Rule.Consequence.For("id");
     public long Bytes => _result.TotalBytes;
     public string SizeText => SizeFormatter.Format(Bytes, Text.Culture);
     public string FileCountText => Text.Format("FileCount", _result.FileCount.ToString("N0", Text.Culture));

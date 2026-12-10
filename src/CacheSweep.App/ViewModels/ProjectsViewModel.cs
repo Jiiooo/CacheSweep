@@ -164,7 +164,7 @@ public sealed partial class ProjectsViewModel : ObservableObject
         var progress = new Progress<CleanProgress>(p =>
         {
             if (IsMoving)
-                Status = Text.Format("ProjectsMoving", p.Rule.Name, p.Index + 1, p.Total);
+                Status = Text.Format("ProjectsMoving", p.Rule.Name.For("id"), p.Index + 1, p.Total);
         });
 
         try

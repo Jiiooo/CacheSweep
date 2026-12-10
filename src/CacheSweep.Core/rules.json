@@ -1,8 +1,14 @@
 [
   {
     "id": "user-temp",
-    "category": "Sistem",
-    "name": "File sementara pengguna",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "User temporary files",
+      "id": "File sementara pengguna"
+    },
     "paths": [
       "%TEMP%"
     ],
@@ -11,13 +17,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 1,
-    "description": "File sementara yang dibuat aplikasi. Hanya yang berumur lebih dari 1 hari yang dihitung.",
-    "consequence": "Aman. Aplikasi membuatnya lagi kalau perlu."
+    "description": {
+      "en": "Temporary files created by applications. Only those older than 1 day are counted.",
+      "id": "File sementara yang dibuat aplikasi. Hanya yang berumur lebih dari 1 hari yang dihitung."
+    },
+    "consequence": {
+      "en": "Safe. Applications create them again when needed.",
+      "id": "Aman. Aplikasi membuatnya lagi kalau perlu."
+    }
   },
   {
     "id": "chrome-cache",
-    "category": "Browser",
-    "name": "Cache Google Chrome",
+    "category": {
+      "en": "Browser",
+      "id": "Browser"
+    },
+    "name": {
+      "en": "Google Chrome cache",
+      "id": "Cache Google Chrome"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache",
       "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache",
@@ -28,13 +46,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Salinan gambar, skrip, dan halaman web. Cookie, kata sandi, dan riwayat tidak disentuh.",
-    "consequence": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+    "description": {
+      "en": "Copies of images, scripts and web pages. Cookies, passwords and history are not touched.",
+      "id": "Salinan gambar, skrip, dan halaman web. Cookie, kata sandi, dan riwayat tidak disentuh."
+    },
+    "consequence": {
+      "en": "Web pages load a little slower on the first visit.",
+      "id": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+    }
   },
   {
     "id": "edge-cache",
-    "category": "Browser",
-    "name": "Cache Microsoft Edge",
+    "category": {
+      "en": "Browser",
+      "id": "Browser"
+    },
+    "name": {
+      "en": "Microsoft Edge cache",
+      "id": "Cache Microsoft Edge"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache",
       "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache",
@@ -45,13 +75,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Salinan gambar, skrip, dan halaman web. Cookie, kata sandi, dan riwayat tidak disentuh.",
-    "consequence": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+    "description": {
+      "en": "Copies of images, scripts and web pages. Cookies, passwords and history are not touched.",
+      "id": "Salinan gambar, skrip, dan halaman web. Cookie, kata sandi, dan riwayat tidak disentuh."
+    },
+    "consequence": {
+      "en": "Web pages load a little slower on the first visit.",
+      "id": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+    }
   },
   {
     "id": "firefox-cache",
-    "category": "Browser",
-    "name": "Cache Mozilla Firefox",
+    "category": {
+      "en": "Browser",
+      "id": "Browser"
+    },
+    "name": {
+      "en": "Mozilla Firefox cache",
+      "id": "Cache Mozilla Firefox"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"
     ],
@@ -60,13 +102,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Salinan isi halaman web yang disimpan Firefox.",
-    "consequence": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+    "description": {
+      "en": "Copies of web page content kept by Firefox.",
+      "id": "Salinan isi halaman web yang disimpan Firefox."
+    },
+    "consequence": {
+      "en": "Web pages load a little slower on the first visit.",
+      "id": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+    }
   },
   {
     "id": "discord-cache",
-    "category": "Aplikasi",
-    "name": "Cache Discord",
+    "category": {
+      "en": "Applications",
+      "id": "Aplikasi"
+    },
+    "name": {
+      "en": "Discord cache",
+      "id": "Cache Discord"
+    },
     "paths": [
       "%APPDATA%\\discord\\Cache",
       "%APPDATA%\\discord\\Code Cache",
@@ -77,13 +131,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Gambar dan skrip yang disimpan Discord.",
-    "consequence": "Discord mengunduh ulang gambar saat dibuka."
+    "description": {
+      "en": "Images and scripts kept by Discord.",
+      "id": "Gambar dan skrip yang disimpan Discord."
+    },
+    "consequence": {
+      "en": "Discord downloads the images again when opened.",
+      "id": "Discord mengunduh ulang gambar saat dibuka."
+    }
   },
   {
     "id": "vscode-cache",
-    "category": "Developer",
-    "name": "Cache Visual Studio Code",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Visual Studio Code cache",
+      "id": "Cache Visual Studio Code"
+    },
     "paths": [
       "%APPDATA%\\Code\\Cache",
       "%APPDATA%\\Code\\CachedData",
@@ -96,13 +162,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Cache internal dan paket ekstensi VS Code yang sudah dipasang. Pengaturan dan proyek tidak disentuh.",
-    "consequence": "VS Code terbuka sedikit lebih lama satu kali."
+    "description": {
+      "en": "Internal cache and the packages of already installed VS Code extensions. Settings and projects are not touched.",
+      "id": "Cache internal dan paket ekstensi VS Code yang sudah dipasang. Pengaturan dan proyek tidak disentuh."
+    },
+    "consequence": {
+      "en": "VS Code starts a little slower once.",
+      "id": "VS Code terbuka sedikit lebih lama satu kali."
+    }
   },
   {
     "id": "crash-dumps",
-    "category": "Sistem",
-    "name": "Dump aplikasi yang crash",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Application crash dumps",
+      "id": "Dump aplikasi yang crash"
+    },
     "paths": [
       "%LOCALAPPDATA%\\CrashDumps"
     ],
@@ -111,13 +189,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Rekaman memori dari aplikasi yang pernah crash.",
-    "consequence": "Rekaman itu tidak bisa lagi dipakai untuk menyelidiki crash lama."
+    "description": {
+      "en": "Memory snapshots of applications that crashed.",
+      "id": "Rekaman memori dari aplikasi yang pernah crash."
+    },
+    "consequence": {
+      "en": "The snapshots can no longer be used to investigate old crashes.",
+      "id": "Rekaman itu tidak bisa lagi dipakai untuk menyelidiki crash lama."
+    }
   },
   {
     "id": "wer-user",
-    "category": "Sistem",
-    "name": "Laporan error Windows (pengguna)",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Windows error reports (user)",
+      "id": "Laporan error Windows (pengguna)"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
       "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue"
@@ -127,13 +217,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Laporan error yang disimpan untuk akun Anda.",
-    "consequence": "Riwayat laporan error lama hilang."
+    "description": {
+      "en": "Error reports stored for your account.",
+      "id": "Laporan error yang disimpan untuk akun Anda."
+    },
+    "consequence": {
+      "en": "The history of old error reports is gone.",
+      "id": "Riwayat laporan error lama hilang."
+    }
   },
   {
     "id": "thumbcache",
-    "category": "Sistem",
-    "name": "Cache thumbnail Explorer",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Explorer thumbnail cache",
+      "id": "Cache thumbnail Explorer"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"
     ],
@@ -142,13 +244,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Gambar kecil pratinjau file di Explorer. Sebagian biasanya sedang dipakai dan akan dilewati.",
-    "consequence": "Thumbnail dibuat ulang saat folder dibuka."
+    "description": {
+      "en": "Small file previews used by Explorer. Some are usually in use and will be skipped.",
+      "id": "Gambar kecil pratinjau file di Explorer. Sebagian biasanya sedang dipakai dan akan dilewati."
+    },
+    "consequence": {
+      "en": "Thumbnails are rebuilt when a folder is opened.",
+      "id": "Thumbnail dibuat ulang saat folder dibuka."
+    }
   },
   {
     "id": "windows-temp",
-    "category": "Sistem",
-    "name": "File sementara Windows",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Windows temporary files",
+      "id": "File sementara Windows"
+    },
     "paths": [
       "%WINDIR%\\Temp"
     ],
@@ -157,13 +271,25 @@
     "action": "Delete",
     "requiresAdmin": true,
     "minAgeDays": 1,
-    "description": "File sementara milik Windows dan installer. Hanya yang berumur lebih dari 1 hari.",
-    "consequence": "Umumnya aman. Installer yang tertunda bisa perlu dijalankan ulang."
+    "description": {
+      "en": "Temporary files of Windows and installers. Only those older than 1 day.",
+      "id": "File sementara milik Windows dan installer. Hanya yang berumur lebih dari 1 hari."
+    },
+    "consequence": {
+      "en": "Generally safe. A pending installer may have to be run again.",
+      "id": "Umumnya aman. Installer yang tertunda bisa perlu dijalankan ulang."
+    }
   },
   {
     "id": "wu-download",
-    "category": "Sistem",
-    "name": "Unduhan Windows Update",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Windows Update downloads",
+      "id": "Unduhan Windows Update"
+    },
     "paths": [
       "%WINDIR%\\SoftwareDistribution\\Download"
     ],
@@ -172,13 +298,25 @@
     "action": "Delete",
     "requiresAdmin": true,
     "minAgeDays": 0,
-    "description": "Berkas pembaruan yang sudah diunduh.",
-    "consequence": "Pembaruan yang belum terpasang diunduh ulang."
+    "description": {
+      "en": "Update files that have already been downloaded.",
+      "id": "Berkas pembaruan yang sudah diunduh."
+    },
+    "consequence": {
+      "en": "Updates that are not installed yet are downloaded again.",
+      "id": "Pembaruan yang belum terpasang diunduh ulang."
+    }
   },
   {
     "id": "delivery-opt",
-    "category": "Sistem",
-    "name": "Cache Delivery Optimization",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Delivery Optimization cache",
+      "id": "Cache Delivery Optimization"
+    },
     "paths": [
       "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"
     ],
@@ -187,13 +325,25 @@
     "action": "Delete",
     "requiresAdmin": true,
     "minAgeDays": 0,
-    "description": "Potongan pembaruan yang dibagikan antar perangkat.",
-    "consequence": "Pembaruan diunduh ulang kalau diperlukan."
+    "description": {
+      "en": "Pieces of updates that are shared between devices.",
+      "id": "Potongan pembaruan yang dibagikan antar perangkat."
+    },
+    "consequence": {
+      "en": "Updates are downloaded again if needed.",
+      "id": "Pembaruan diunduh ulang kalau diperlukan."
+    }
   },
   {
     "id": "wer-system",
-    "category": "Sistem",
-    "name": "Laporan error Windows (sistem)",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Windows error reports (system)",
+      "id": "Laporan error Windows (sistem)"
+    },
     "paths": [
       "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
       "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue"
@@ -203,26 +353,50 @@
     "action": "Delete",
     "requiresAdmin": true,
     "minAgeDays": 0,
-    "description": "Laporan error tingkat sistem.",
-    "consequence": "Riwayat laporan error lama hilang."
+    "description": {
+      "en": "System-wide error reports.",
+      "id": "Laporan error tingkat sistem."
+    },
+    "consequence": {
+      "en": "The history of old error reports is gone.",
+      "id": "Riwayat laporan error lama hilang."
+    }
   },
   {
     "id": "recycle-bin",
-    "category": "Sistem",
-    "name": "Recycle Bin",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Recycle Bin",
+      "id": "Recycle Bin"
+    },
     "paths": [],
     "pattern": "*",
     "safety": "Caution",
     "action": "EmptyRecycleBin",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "File yang sudah Anda hapus tetapi belum dibuang permanen, di semua drive.",
-    "consequence": "File di Recycle Bin hilang selamanya."
+    "description": {
+      "en": "Files you deleted but have not removed permanently, on all drives.",
+      "id": "File yang sudah Anda hapus tetapi belum dibuang permanen, di semua drive."
+    },
+    "consequence": {
+      "en": "Files in the Recycle Bin are gone for good.",
+      "id": "File di Recycle Bin hilang selamanya."
+    }
   },
   {
     "id": "npm-cache",
-    "category": "Developer",
-    "name": "Cache npm",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "npm cache",
+      "id": "Cache npm"
+    },
     "paths": [
       "%LOCALAPPDATA%\\npm-cache"
     ],
@@ -231,13 +405,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Paket npm yang sudah pernah diunduh.",
-    "consequence": "npm install berikutnya mengunduh ulang paketnya."
+    "description": {
+      "en": "npm packages that were downloaded before.",
+      "id": "Paket npm yang sudah pernah diunduh."
+    },
+    "consequence": {
+      "en": "The next npm install downloads the packages again.",
+      "id": "npm install berikutnya mengunduh ulang paketnya."
+    }
   },
   {
     "id": "yarn-cache",
-    "category": "Developer",
-    "name": "Cache Yarn",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Yarn cache",
+      "id": "Cache Yarn"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Yarn\\Cache"
     ],
@@ -246,13 +432,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Paket Yarn yang sudah pernah diunduh.",
-    "consequence": "yarn install berikutnya mengunduh ulang paketnya."
+    "description": {
+      "en": "Yarn packages that were downloaded before.",
+      "id": "Paket Yarn yang sudah pernah diunduh."
+    },
+    "consequence": {
+      "en": "The next yarn install downloads the packages again.",
+      "id": "yarn install berikutnya mengunduh ulang paketnya."
+    }
   },
   {
     "id": "pip-cache",
-    "category": "Developer",
-    "name": "Cache pip",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "pip cache",
+      "id": "Cache pip"
+    },
     "paths": [
       "%LOCALAPPDATA%\\pip\\Cache"
     ],
@@ -261,13 +459,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Paket Python yang sudah pernah diunduh.",
-    "consequence": "pip install berikutnya mengunduh ulang paketnya."
+    "description": {
+      "en": "Python packages that were downloaded before.",
+      "id": "Paket Python yang sudah pernah diunduh."
+    },
+    "consequence": {
+      "en": "The next pip install downloads the packages again.",
+      "id": "pip install berikutnya mengunduh ulang paketnya."
+    }
   },
   {
     "id": "nuget-cache",
-    "category": "Developer",
-    "name": "Paket NuGet",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "NuGet packages",
+      "id": "Paket NuGet"
+    },
     "paths": [
       "%USERPROFILE%\\.nuget\\packages"
     ],
@@ -276,13 +486,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Paket .NET yang dipakai proyek Anda.",
-    "consequence": "Restore berikutnya lebih lama dan perlu internet."
+    "description": {
+      "en": ".NET packages used by your projects.",
+      "id": "Paket .NET yang dipakai proyek Anda."
+    },
+    "consequence": {
+      "en": "The next restore takes longer and needs the internet.",
+      "id": "Restore berikutnya lebih lama dan perlu internet."
+    }
   },
   {
     "id": "gradle-cache",
-    "category": "Developer",
-    "name": "Cache Gradle",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Gradle cache",
+      "id": "Cache Gradle"
+    },
     "paths": [
       "%USERPROFILE%\\.gradle\\caches"
     ],
@@ -291,13 +513,25 @@
     "action": "Delete",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Dependensi dan hasil build Gradle.",
-    "consequence": "Build Android berikutnya jauh lebih lama."
+    "description": {
+      "en": "Gradle dependencies and build results.",
+      "id": "Dependensi dan hasil build Gradle."
+    },
+    "consequence": {
+      "en": "The next Android build takes much longer.",
+      "id": "Build Android berikutnya jauh lebih lama."
+    }
   },
   {
     "id": "gradle-dists",
-    "category": "Developer",
-    "name": "Distribusi Gradle lama",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Old Gradle distributions",
+      "id": "Distribusi Gradle lama"
+    },
     "paths": [
       "%USERPROFILE%\\.gradle\\wrapper\\dists\\*"
     ],
@@ -307,13 +541,25 @@
     "requiresAdmin": false,
     "minAgeDays": 0,
     "keepNewest": 1,
-    "description": "Versi Gradle lama yang diunduh wrapper. Versi terbaru disimpan.",
-    "consequence": "Proyek yang masih memakai versi lama mengunduhnya lagi."
+    "description": {
+      "en": "Old Gradle versions downloaded by the wrapper. The newest version is kept.",
+      "id": "Versi Gradle lama yang diunduh wrapper. Versi terbaru disimpan."
+    },
+    "consequence": {
+      "en": "Projects that still use an old version download it again.",
+      "id": "Proyek yang masih memakai versi lama mengunduhnya lagi."
+    }
   },
   {
     "id": "android-avd",
-    "category": "Developer",
-    "name": "Emulator Android",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Android emulators",
+      "id": "Emulator Android"
+    },
     "paths": [
       "%USERPROFILE%\\.android\\avd\\*"
     ],
@@ -322,13 +568,25 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Data perangkat virtual Android.",
-    "consequence": "Gunakan \"Wipe Data\" lewat Device Manager di Android Studio."
+    "description": {
+      "en": "Data of Android virtual devices.",
+      "id": "Data perangkat virtual Android."
+    },
+    "consequence": {
+      "en": "Use \"Wipe Data\" in Android Studio's Device Manager.",
+      "id": "Gunakan \"Wipe Data\" lewat Device Manager di Android Studio."
+    }
   },
   {
     "id": "android-images",
-    "category": "Developer",
-    "name": "System image Android",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Android system images",
+      "id": "System image Android"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Android\\Sdk\\system-images\\*\\*\\*"
     ],
@@ -337,13 +595,25 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Image sistem untuk emulator.",
-    "consequence": "Hapus lewat SDK Manager di Android Studio."
+    "description": {
+      "en": "System images for the emulator.",
+      "id": "Image sistem untuk emulator."
+    },
+    "consequence": {
+      "en": "Remove them with the SDK Manager in Android Studio.",
+      "id": "Hapus lewat SDK Manager di Android Studio."
+    }
   },
   {
     "id": "pub-cache",
-    "category": "Developer",
-    "name": "Cache Flutter/Dart",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Flutter/Dart cache",
+      "id": "Cache Flutter/Dart"
+    },
     "paths": [
       "%LOCALAPPDATA%\\Pub\\Cache"
     ],
@@ -352,13 +622,25 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Paket Dart yang diunduh pub.",
-    "consequence": "Bisa diatur lewat perintah dart pub cache."
+    "description": {
+      "en": "Dart packages downloaded by pub.",
+      "id": "Paket Dart yang diunduh pub."
+    },
+    "consequence": {
+      "en": "Manage it with the dart pub cache command.",
+      "id": "Bisa diatur lewat perintah dart pub cache."
+    }
   },
   {
     "id": "windows-old",
-    "category": "Sistem",
-    "name": "Instalasi Windows lama",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Previous Windows installation",
+      "id": "Instalasi Windows lama"
+    },
     "paths": [
       "%SystemDrive%\\Windows.old"
     ],
@@ -367,13 +649,25 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Sisa Windows sebelum upgrade.",
-    "consequence": "Hapus lewat Settings > System > Storage > Temporary files."
+    "description": {
+      "en": "What remains of Windows from before an upgrade.",
+      "id": "Sisa Windows sebelum upgrade."
+    },
+    "consequence": {
+      "en": "Remove it in Settings > System > Storage > Temporary files.",
+      "id": "Hapus lewat Settings > System > Storage > Temporary files."
+    }
   },
   {
     "id": "downloads",
-    "category": "File pribadi",
-    "name": "Folder Downloads",
+    "category": {
+      "en": "Personal files",
+      "id": "File pribadi"
+    },
+    "name": {
+      "en": "Downloads folder",
+      "id": "Folder Downloads"
+    },
     "paths": [
       "%USERPROFILE%\\Downloads"
     ],
@@ -382,13 +676,25 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "File yang Anda unduh. Sepuluh file terbesar ditampilkan.",
-    "consequence": "Tinjau sendiri. CacheSweep tidak pernah menghapusnya."
+    "description": {
+      "en": "Files you downloaded. The ten largest are shown.",
+      "id": "File yang Anda unduh. Sepuluh file terbesar ditampilkan."
+    },
+    "consequence": {
+      "en": "Review it yourself. CacheSweep never deletes it.",
+      "id": "Tinjau sendiri. CacheSweep tidak pernah menghapusnya."
+    }
   },
   {
     "id": "hiberfil",
-    "category": "Sistem",
-    "name": "File hibernasi (hiberfil.sys)",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Hibernation file (hiberfil.sys)",
+      "id": "File hibernasi (hiberfil.sys)"
+    },
     "paths": [
       "%SystemDrive%\\hiberfil.sys"
     ],
@@ -397,13 +703,25 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Dipakai Windows untuk hibernasi dan Fast Startup.",
-    "consequence": "Bisa dimatikan dengan powercfg /h off (sebagai Administrator). CacheSweep tidak menjalankannya."
+    "description": {
+      "en": "Used by Windows for hibernation and Fast Startup.",
+      "id": "Dipakai Windows untuk hibernasi dan Fast Startup."
+    },
+    "consequence": {
+      "en": "It can be turned off with powercfg /h off (as Administrator). CacheSweep does not run it.",
+      "id": "Bisa dimatikan dengan powercfg /h off (sebagai Administrator). CacheSweep tidak menjalankannya."
+    }
   },
   {
     "id": "pagefile",
-    "category": "Sistem",
-    "name": "Memori virtual (pagefile.sys)",
+    "category": {
+      "en": "System",
+      "id": "Sistem"
+    },
+    "name": {
+      "en": "Virtual memory (pagefile.sys)",
+      "id": "Memori virtual (pagefile.sys)"
+    },
     "paths": [
       "%SystemDrive%\\pagefile.sys"
     ],
@@ -412,7 +730,13 @@
     "action": "None",
     "requiresAdmin": false,
     "minAgeDays": 0,
-    "description": "Memori tambahan milik Windows.",
-    "consequence": "Jangan disentuh."
+    "description": {
+      "en": "Extra memory that belongs to Windows.",
+      "id": "Memori tambahan milik Windows."
+    },
+    "consequence": {
+      "en": "Do not touch it.",
+      "id": "Jangan disentuh."
+    }
   }
 ]
