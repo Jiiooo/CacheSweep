@@ -20,6 +20,8 @@ public sealed class CleanerTests : IDisposable
             return true;
         }
 
+        public bool Supports(string path) => true;
+
         public bool Move(string path)
         {
             Moved.Add(path);

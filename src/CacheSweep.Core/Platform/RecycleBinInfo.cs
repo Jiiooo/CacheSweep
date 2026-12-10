@@ -12,8 +12,11 @@ public interface IRecycleBin
     /// <summary>Empties the Recycle Bin on all drives without dialogs or sound.</summary>
     bool Empty();
 
-    /// <summary>Moves one file to the Recycle Bin. False if it is still where it was.</summary>
+    /// <summary>Moves one file or folder to the Recycle Bin. False if it is still where it was.</summary>
     bool Move(string path);
+
+    /// <summary>False where moving would delete permanently, such as removable drives.</summary>
+    bool Supports(string path);
 }
 
 public sealed class WindowsRecycleBin : IRecycleBin
@@ -91,12 +94,18 @@ public sealed class WindowsRecycleBin : IRecycleBin
                 fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI | FOF_WANTNUKEWARNING
             };
 
-            return SHFileOperationW(ref operation) == 0 && operation.fAnyOperationsAborted == 0 && !File.Exists(path);
+            return SHFileOperationW(ref operation) == 0 && operation.fAnyOperationsAborted == 0 && !Path.Exists(path);
         }
         finally
         {
             Marshal.FreeHGlobal(from);
         }
+    }
+
+    public bool Supports(string path)
+    {
+        var root = Path.GetPathRoot(path);
+        return root is [_, ':', ..] && new DriveInfo(root).DriveType == DriveType.Fixed;
     }
 
     public RecycleBinStats? Query()

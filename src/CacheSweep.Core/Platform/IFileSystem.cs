@@ -9,6 +9,12 @@ public interface IFileSystem
     /// <summary>Direct children of a folder. Reparse points and inaccessible entries are left out.</summary>
     IEnumerable<FileSystemInfo> Enumerate(string directory, string pattern = "*");
 
+    /// <summary>
+    /// Direct children including reparse points. Throws when the folder cannot be read, so a caller
+    /// never mistakes a partial listing for the whole content.
+    /// </summary>
+    IEnumerable<FileSystemInfo> EnumerateAll(string directory);
+
     /// <summary>Permanently deletes one file. Read-only and locked files throw.</summary>
     void DeleteFile(string path);
 
@@ -26,6 +32,13 @@ public sealed class PhysicalFileSystem : IFileSystem
         MatchType = MatchType.Simple
     };
 
+    private static readonly EnumerationOptions Everything = new()
+    {
+        IgnoreInaccessible = false,
+        AttributesToSkip = 0,
+        RecurseSubdirectories = false
+    };
+
     public FileSystemInfo? GetEntry(string path)
     {
         var directory = new DirectoryInfo(path);
@@ -38,6 +51,9 @@ public sealed class PhysicalFileSystem : IFileSystem
 
     public IEnumerable<FileSystemInfo> Enumerate(string directory, string pattern = "*") =>
         new DirectoryInfo(directory).EnumerateFileSystemInfos(pattern, Options);
+
+    public IEnumerable<FileSystemInfo> EnumerateAll(string directory) =>
+        new DirectoryInfo(directory).EnumerateFileSystemInfos("*", Everything);
 
     public void DeleteFile(string path) => File.Delete(path);
 

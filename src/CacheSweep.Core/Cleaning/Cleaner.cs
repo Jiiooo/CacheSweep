@@ -1,4 +1,5 @@
 using CacheSweep.Core.Platform;
+using CacheSweep.Core.Projects;
 using CacheSweep.Core.Rules;
 using CacheSweep.Core.Scanning;
 
@@ -67,6 +68,127 @@ public sealed class Cleaner(
         }
 
         return new CleanReport(results, cancellationToken.IsCancellationRequested);
+    }
+
+    /// <summary>
+    /// Moves build folders of old projects to the Recycle Bin, each as a whole so it can be restored
+    /// in one step. Everything is checked again first; nothing is ever deleted permanently here.
+    /// </summary>
+    public Task<CleanReport> RecycleBuildFoldersAsync(
+        IReadOnlyList<BuildFolder> folders,
+        int minAgeDays,
+        IProgress<CleanProgress>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        Task.Run(() => RecycleBuildFolders(folders, minAgeDays, progress, cancellationToken), CancellationToken.None);
+
+    private CleanReport RecycleBuildFolders(
+        IReadOnlyList<BuildFolder> folders,
+        int minAgeDays,
+        IProgress<CleanProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        var results = new List<RuleCleanResult>(folders.Count);
+        var cutoff = _clock.GetUtcNow().UtcDateTime.AddDays(-minAgeDays);
+        long removed = 0;
+
+        try
+        {
+            // Ages are checked again here: the project may have been edited since the search.
+            var ages = folders
+                .Select(f => f.Project)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    p => p,
+                    p => ProjectLayout.LastModifiedUtc(fileSystem, p, cancellationToken),
+                    StringComparer.OrdinalIgnoreCase);
+
+            for (var i = 0; i < folders.Count; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                var folder = folders[i];
+                var rule = new CleanupRule
+                {
+                    Id = $"old-project {folder.Path}",
+                    Name = folder.Path,
+                    Safety = Safety.Caution,
+                    Action = CleanAction.RecycleBin
+                };
+                progress?.Report(new CleanProgress(rule, i, folders.Count, removed));
+
+                var run = new Run(rule, new FileFilter(rule, _clock.GetUtcNow().UtcDateTime), _ => { }, cancellationToken);
+                RecycleBuildFolder(folder, ages[folder.Project] < cutoff, run);
+                removed += run.Bytes;
+                results.Add(run.ToResult());
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+
+        return new CleanReport(results, cancellationToken.IsCancellationRequested);
+    }
+
+    private void RecycleBuildFolder(BuildFolder folder, bool projectIsOld, Run run)
+    {
+        var path = folder.Path;
+        try
+        {
+            if (!guard.IsDeletionAllowed(path, folder.Root) || PassesThroughReparsePoint(path))
+            {
+                run.Skip(path, "protected location or outside the chosen folder");
+                return;
+            }
+
+            var parent = Path.GetDirectoryName(path)!;
+            if (fileSystem.GetEntry(path) is not DirectoryInfo directory ||
+                !ProjectLayout.IsBuildFolder(directory.Name, ProjectLayout.List(fileSystem, parent)))
+            {
+                run.Skip(path, "no longer a build folder");
+                return;
+            }
+
+            if (!projectIsOld)
+            {
+                run.Skip(path, "the project was modified recently");
+                return;
+            }
+
+            if (!recycleBin.Supports(path))
+            {
+                run.Skip(path, "this drive has no Recycle Bin");
+                return;
+            }
+
+            var (bytes, files, block) = ProjectLayout.Inspect(fileSystem, path, run.Token);
+            if (block != BuildFolderBlock.None)
+            {
+                run.Skip(path, $"not safe to move: {block}");
+                return;
+            }
+
+            if (!recycleBin.Move(path))
+            {
+                run.Skip(path, "could not be moved to the Recycle Bin completely");
+
+                // The shell may have moved part of it before hitting a locked file.
+                if (fileSystem.GetEntry(path) is not null)
+                {
+                    var left = ProjectLayout.Inspect(fileSystem, path, CancellationToken.None);
+                    run.Files = Math.Max(0, files - left.Files);
+                    run.Bytes = Math.Max(0, bytes - left.Bytes);
+                }
+
+                return;
+            }
+
+            run.Files = files;
+            run.Bytes = bytes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            run.Skip(path, ex.Message);
+        }
     }
 
     private void EmptyRecycleBin(Run run)
