@@ -21,6 +21,12 @@ public interface IRecycleBin
 
 public sealed class WindowsRecycleBin : IRecycleBin
 {
+    /// <summary>
+    /// Paths of this length or more do not fit in the Recycle Bin: Windows asks to delete them
+    /// permanently, so they must never be handed to it.
+    /// </summary>
+    public const int PathLimit = 260;
+
     // Default packing is correct for 64-bit processes, which is the only target (win-x64).
     [StructLayout(LayoutKind.Sequential)]
     private struct SHQUERYRBINFO
@@ -80,7 +86,7 @@ public sealed class WindowsRecycleBin : IRecycleBin
     public bool Move(string path)
     {
         // Wildcards would make the shell act on more than the one file that was checked.
-        if (!OperatingSystem.IsWindows() || !Path.IsPathFullyQualified(path) || path.Contains('*') || path.Contains('?'))
+        if (!OperatingSystem.IsWindows() || !Path.IsPathFullyQualified(path) || path.Length >= PathLimit || path.Contains('*') || path.Contains('?'))
             return false;
 
         // The list of source paths ends with two null characters.

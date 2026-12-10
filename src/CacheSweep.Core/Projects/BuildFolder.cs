@@ -8,6 +8,8 @@ public enum BuildFolderBlock
     Protected,
     ContainsLink,
     ContainsGit,
+    /// <summary>Windows offers to delete such content permanently instead of recycling it.</summary>
+    PathTooLong,
     /// <summary>The drive has no Recycle Bin, so removal would be permanent.</summary>
     NoRecycleBin,
     Unreadable

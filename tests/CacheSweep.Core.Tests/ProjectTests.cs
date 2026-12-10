@@ -131,6 +131,20 @@ public sealed class ProjectTests : IDisposable
     }
 
     [Fact]
+    public async Task Paths_too_long_for_the_Recycle_Bin_block_the_folder()
+    {
+        _box.File_(@"root\p\package.json", ageDays: Old);
+        _box.File_($@"root\p\node_modules\{new string('a', 120)}\{new string('b', 120)}\x.js");
+
+        var found = Assert.Single(await Find());
+        var report = await Recycle(found);
+
+        Assert.Equal(BuildFolderBlock.PathTooLong, found.Block);
+        Assert.Equal(1, report.SkippedCount);
+        Assert.Empty(_bin.Moved);
+    }
+
+    [Fact]
     public async Task Reparse_points_are_not_followed()
     {
         _box.File_(@"elsewhere\package.json", ageDays: Old);

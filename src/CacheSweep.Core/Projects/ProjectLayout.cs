@@ -115,6 +115,8 @@ internal static class ProjectLayout
                 {
                     if (IsGit(entry.Name))
                         block = BuildFolderBlock.ContainsGit;
+                    else if (entry.FullName.Length >= WindowsRecycleBin.PathLimit)
+                        block = BuildFolderBlock.PathTooLong;
 
                     if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
                     {
