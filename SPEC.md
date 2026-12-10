@@ -131,6 +131,13 @@ Pengguna memilih satu atau beberapa folder akar (misalnya `D:\Project Program`).
 
 Aksi default untuk proyek lama: `RecycleBin`. Jangan pernah masuk ke folder `.git`.
 
+Keputusan desain (tabel di atas ada di kode, `Projects/ProjectLayout.cs`, bukan di `rules.json`):
+- **Umur proyek** = waktu ubah file terbaru di proyek, tanpa menghitung folder build, `.git`, `node_modules`, dan `.venv`. "Proyek" adalah folder terluar di bawah folder akar yang berisi `.git`, `*.sln`, atau file penanda (selain `*.py`), jadi subproyek ikut umur induknya.
+- Pencarian tidak masuk ke folder build yang terdeteksi, `node_modules`, `.venv`, `AppData`, folder berawalan titik, dan reparse point. Folder akar yang berada di dalam `.git`, `node_modules`, atau `.venv` ditolak.
+- Folder build dipindahkan **utuh** (satu item di Recycle Bin), bukan per file. Sebelum dipindahkan diperiksa ulang: masih di dalam folder akar, penandanya masih ada, proyeknya masih lama.
+- Folder tidak dipindahkan kalau: kena daftar larangan (termasuk proyek di Documents, Desktop, atau OneDrive), berisi junction/symlink atau `.git`, berisi path 260 karakter atau lebih (Windows menawarkan hapus permanen), sebagian tidak terbaca, atau drive-nya bukan drive tetap.
+- Tidak ada folder yang dicentang otomatis.
+
 ## 5. Aturan keamanan (wajib)
 
 1. **Scan tidak pernah mengubah apa pun.** Penghapusan hanya terjadi setelah pengguna mencentang item dan menekan **Bersihkan**, lalu menyetujui dialog konfirmasi yang menyebut total ukuran.
@@ -158,7 +165,7 @@ Aksi default untuk proyek lama: `RecycleBin`. Jangan pernah masuk ke folder `.gi
 
 ## 7. Tampilan (WPF)
 
-Satu jendela utama:
+Satu jendela utama dengan dua tab, **Cache** (gambar di bawah) dan **Proyek lama**. Ukuran disk tampil di atas kedua tab.
 
 ```text
 ┌ CacheSweep ─────────────────────────────────────── [☀/☾] ┐
