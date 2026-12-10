@@ -6,7 +6,8 @@
         xmlns:converters="clr-namespace:CacheSweep.App.Converters"
         xmlns:loc="clr-namespace:CacheSweep.App.Localization"
         Title="{loc:Loc AppTitle}" Height="720" Width="820" MinHeight="520" MinWidth="620"
-        WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Style="{StaticResource ThemedWindow}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
@@ -21,7 +22,7 @@
                 <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Width="22"
                           IsChecked="{Binding IsSelected}">
                     <CheckBox.Style>
-                        <Style TargetType="CheckBox">
+                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding CanSelect}" Value="False">
                                     <Setter Property="IsEnabled" Value="False" />
@@ -79,6 +80,10 @@
 
         <!-- Disk usage -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button x:Name="ThemeButton" DockPanel.Dock="Right" Click="OnToggleTheme" Margin="12,0,0,0"
+                    Padding="8,3" FontFamily="Segoe MDL2 Assets" Content="&#xE793;"
+                    ToolTip="{loc:Loc ToggleTheme}" AutomationProperties.AutomationId="ThemeButton"
+                    AutomationProperties.Name="{loc:Loc ToggleTheme}" />
             <TextBlock DockPanel.Dock="Left" Text="{Binding DiskName}" FontWeight="SemiBold" Margin="0,0,10,0" />
             <TextBlock DockPanel.Dock="Right" Text="{Binding DiskUsageText}" Margin="10,0,0,0" />
             <ProgressBar Height="14" Maximum="100" Value="{Binding DiskUsedPercent, Mode=OneWay}" />
@@ -88,7 +93,7 @@
             <!-- Only one tab removes things at a time: emptying the Recycle Bin must not race a move into it. -->
             <TabItem Header="{loc:Loc TabCache}">
                 <TabItem.Style>
-                    <Style TargetType="TabItem">
+                    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Projects.IsMoving}" Value="True">
                                 <Setter Property="IsEnabled" Value="False" />
@@ -169,7 +174,7 @@
                 <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" Background="Transparent" />
 
                 <!-- Details of the selected item -->
-                <Border Grid.Row="3" BorderBrush="LightGray" BorderThickness="1" Padding="10">
+                <Border Grid.Row="3" BorderBrush="{DynamicResource BorderLineBrush}" BorderThickness="1" Padding="10">
                     <Grid>
                         <TextBlock Text="{loc:Loc SelectItem}" Foreground="Gray">
                             <TextBlock.Style>
@@ -227,7 +232,7 @@
             </TabItem>
             <TabItem Header="{loc:Loc TabProjects}">
                 <TabItem.Style>
-                    <Style TargetType="TabItem">
+                    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsCleaning}" Value="True">
                                 <Setter Property="IsEnabled" Value="False" />

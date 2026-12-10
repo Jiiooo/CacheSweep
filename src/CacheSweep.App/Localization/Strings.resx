@@ -83,4 +83,5 @@ Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau men
   <data name="BlockNoRecycleBin" xml:space="preserve"><value>Drive ini tidak punya Recycle Bin, jadi tidak dipindahkan.</value></data>
   <data name="BlockUnreadable" xml:space="preserve"><value>Sebagian isinya tidak bisa dibaca, jadi tidak dipindahkan.</value></data>
   <data name="BlockPathTooLong" xml:space="preserve"><value>Berisi path lebih dari 260 karakter yang tidak muat di Recycle Bin, jadi tidak dipindahkan.</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Ganti tema terang/gelap</value></data>
 </root>

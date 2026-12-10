@@ -62,7 +62,7 @@
                         <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Width="22"
                                   IsChecked="{Binding IsSelected}">
                             <CheckBox.Style>
-                                <Style TargetType="CheckBox">
+                                <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding CanSelect}" Value="False">
                                             <Setter Property="IsEnabled" Value="False" />

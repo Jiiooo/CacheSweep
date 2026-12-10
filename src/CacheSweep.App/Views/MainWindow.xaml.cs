@@ -10,7 +10,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = new MainViewModel();
+        SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
     }
+
+    private void OnToggleTheme(object sender, RoutedEventArgs e) => ThemeManager.Toggle();
 
     // Closing in the middle of a cleanup first cancels it, so the log still gets written.
     protected override void OnClosing(CancelEventArgs e)
