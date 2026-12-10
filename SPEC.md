@@ -131,6 +131,8 @@ Pengguna memilih satu atau beberapa folder akar (misalnya `D:\Project Program`).
 
 Aksi default untuk proyek lama: `RecycleBin`. Jangan pernah masuk ke folder `.git`.
 
+Ambang umur proyek paling kecil **1 hari**. Nilai 0 ditolak di UI dan di `CacheSweep.Core`, karena dengan nilai itu proyek yang sedang dikerjakan ikut ditawarkan. Kalau ada subfolder proyek yang tidak bisa dibaca, proyek itu dianggap baru saja diubah dan tidak ditawarkan, karena file yang baru diubah bisa tersembunyi di sana.
+
 Keputusan desain (tabel di atas ada di kode, `Projects/ProjectLayout.cs`, bukan di `rules.json`):
 - **Umur proyek** = waktu ubah file terbaru di proyek, tanpa menghitung folder build, `.git`, `node_modules`, dan `.venv`. "Proyek" adalah folder terluar di bawah folder akar yang berisi `.git`, `*.sln`, atau file penanda (selain `*.py`), jadi subproyek ikut umur induknya.
 - Pencarian tidak masuk ke folder build yang terdeteksi, `node_modules`, `.venv`, `AppData`, folder berawalan titik, dan reparse point. Folder akar yang berada di dalam `.git`, `node_modules`, atau `.venv` ditolak.
