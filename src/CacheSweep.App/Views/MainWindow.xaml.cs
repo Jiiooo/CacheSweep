@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using CacheSweep.App.ViewModels;
 
@@ -9,5 +10,17 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = new MainViewModel();
+    }
+
+    // Closing in the middle of a cleanup first cancels it, so the log still gets written.
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (DataContext is MainViewModel { IsCleaning: true } viewModel)
+        {
+            viewModel.CleanCancelCommand.Execute(null);
+            e.Cancel = true;
+        }
+
+        base.OnClosing(e);
     }
 }

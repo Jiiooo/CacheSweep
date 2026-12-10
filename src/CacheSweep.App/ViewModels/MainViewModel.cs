@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
 using CacheSweep.App.Localization;
+using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Rules;
 using CacheSweep.Core.Scanning;
@@ -13,14 +15,21 @@ namespace CacheSweep.App.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
+    // Windows error code for "the user dismissed the UAC prompt".
+    private const int ElevationCancelled = 1223;
+
     private readonly Scanner _scanner;
+    private readonly Cleaner _cleaner;
     private readonly RuleLoadResult _rules;
     private readonly List<RuleItemViewModel> _found = [];
 
     public MainViewModel()
     {
         var fileSystem = new PhysicalFileSystem();
-        _scanner = new Scanner(fileSystem, new PathExpander(fileSystem), new WindowsRecycleBin());
+        var expander = new PathExpander(fileSystem);
+        var recycleBin = new WindowsRecycleBin();
+        _scanner = new Scanner(fileSystem, expander, recycleBin);
+        _cleaner = new Cleaner(fileSystem, expander, recycleBin, new PathGuard(ProtectedFolders.FromSystem()));
         _rules = RuleLoader.Load(AppContext.BaseDirectory);
 
         Status = _rules.Warnings.Count > 0
@@ -39,12 +48,30 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _diskName = "";
     [ObservableProperty] private string _diskUsageText = "";
     [ObservableProperty] private double _diskUsedPercent;
-    [ObservableProperty] private bool _isScanning;
     [ObservableProperty] private double _progressPercent;
+    [ObservableProperty] private string? _summary;
+    [ObservableProperty] private bool _canElevate;
 
-    [RelayCommand(IncludeCancelCommand = true)]
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(CleanCommand), nameof(RestartAsAdminCommand))]
+    private bool _isScanning;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(CleanCommand), nameof(RestartAsAdminCommand))]
+    private bool _isCleaning;
+
+    public bool IsBusy => IsScanning || IsCleaning;
+    public bool IsIdle => !IsBusy;
+
+    private bool CanScan() => !IsCleaning;
+
+    [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanScan))]
     private async Task ScanAsync(CancellationToken cancellationToken)
     {
+        Summary = null;
+        CanElevate = false;
         IsScanning = true;
         ProgressPercent = 0;
         SelectedItem = null;
@@ -94,6 +121,7 @@ public sealed partial class MainViewModel : ObservableObject
         var item = new RuleItemViewModel(progress.Result, Environment.IsPrivilegedProcess);
         item.PropertyChanged += OnItemChanged;
         _found.Add(item);
+        CanElevate |= item.BlockedByAdmin;
         RebuildItems();
         UpdateSelectedTotal();
     }
@@ -123,9 +151,120 @@ public sealed partial class MainViewModel : ObservableObject
             UpdateSelectedTotal();
     }
 
-    private void UpdateSelectedTotal() => SelectedTotalText = Text.Format(
-        "SelectedTotal",
-        SizeFormatter.Format(_found.Where(i => i.IsSelected).Sum(i => i.Bytes), Text.Culture));
+    private void UpdateSelectedTotal()
+    {
+        SelectedTotalText = Text.Format("SelectedTotal", Size(Selected().Sum(i => i.Bytes)));
+        CleanCommand.NotifyCanExecuteChanged();
+    }
+
+    private List<RuleItemViewModel> Selected() => _found.Where(i => i.IsSelected && i.CanSelect).ToList();
+
+    private static string Size(long bytes) => SizeFormatter.Format(bytes, Text.Culture);
+
+    private static long SystemDriveFreeSpace() =>
+        new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!).TotalFreeSpace;
+
+    private bool CanStartCleaning() => IsIdle && Selected().Count > 0;
+
+    [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanStartCleaning))]
+    private async Task CleanAsync(CancellationToken cancellationToken)
+    {
+        var items = Selected();
+        if (!Confirm(items))
+            return;
+
+        Summary = null;
+        ProgressPercent = 0;
+        IsCleaning = true;
+        string summary;
+
+        var expectedBytes = items.Sum(i => i.Bytes);
+        var progress = new Progress<CleanProgress>(p =>
+        {
+            if (!IsCleaning)
+                return;
+
+            ProgressPercent = expectedBytes > 0
+                ? Math.Min(100, 100.0 * p.RemovedBytes / expectedBytes)
+                : 100.0 * p.Index / p.Total;
+            Status = Text.Format("Cleaning", p.Rule.Name, p.Index + 1, p.Total, Size(p.RemovedBytes));
+        });
+
+        try
+        {
+            var freeBefore = SystemDriveFreeSpace();
+            var report = await _cleaner.CleanAsync(items.Select(i => i.Rule).ToList(), progress, cancellationToken);
+            summary = Describe(report, freeBefore, SystemDriveFreeSpace());
+
+            try
+            {
+                CleanLog.Write(report, CleanLog.DefaultDirectory, DateTimeOffset.Now);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                summary += Environment.NewLine + Text.Format("LogFailed", ex.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            summary = Text.Format("CleanFailed", ex.Message);
+        }
+        finally
+        {
+            IsCleaning = false;
+        }
+
+        // Fresh numbers for what is left. Starting a scan clears the summary, so it is set afterwards.
+        var rescan = ScanCommand.ExecuteAsync(null);
+        Summary = summary;
+        await rescan;
+    }
+
+    private static bool Confirm(IReadOnlyList<RuleItemViewModel> items)
+    {
+        var list = string.Join(Environment.NewLine, items.Select(i => $"• {i.Name} ({i.SizeText})"));
+        var message = Text.Format("ConfirmClean", Size(items.Sum(i => i.Bytes)), list);
+
+        if (items.Any(i => i.Rule.Action == CleanAction.EmptyRecycleBin))
+            message += Environment.NewLine + Environment.NewLine + Text.Get("ConfirmRecycleBin");
+
+        return MessageBox.Show(
+            message,
+            Text.Get("ConfirmTitle"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No) == MessageBoxResult.Yes;
+    }
+
+    private static string Describe(CleanReport report, long freeBefore, long freeAfter)
+    {
+        var text = Text.Format(
+            report.Cancelled ? "SummaryCancelled" : "Summary",
+            Size(report.RemovedBytes),
+            report.SkippedCount.ToString("N0", Text.Culture));
+
+        return text + Environment.NewLine + Text.Format("SummaryFreeSpace", Size(freeBefore), Size(freeAfter));
+    }
+
+    private bool CanRestartAsAdmin() => IsIdle;
+
+    [RelayCommand(CanExecute = nameof(CanRestartAsAdmin))]
+    private void RestartAsAdmin()
+    {
+        try
+        {
+            // Windows shows its own UAC prompt; no password ever passes through this app.
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" })
+                ?.Dispose();
+            Application.Current.Shutdown();
+        }
+        catch (Win32Exception ex)
+        {
+            Status = ex.NativeErrorCode == ElevationCancelled
+                ? Text.Get("ElevationCancelled")
+                : Text.Format("ElevationFailed", ex.Message);
+        }
+    }
 
     private void RefreshDisk()
     {

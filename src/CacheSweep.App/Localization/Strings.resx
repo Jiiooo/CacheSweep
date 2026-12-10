@@ -31,6 +31,21 @@
   <data name="LargestFiles" xml:space="preserve"><value>File terbesar</value></data>
   <data name="OpenFolder" xml:space="preserve"><value>Buka folder</value></data>
   <data name="Clean" xml:space="preserve"><value>Bersihkan</value></data>
-  <data name="CleanLater" xml:space="preserve"><value>Pembersihan belum tersedia di versi ini.</value></data>
   <data name="SelectItem" xml:space="preserve"><value>Pilih salah satu item untuk melihat detailnya.</value></data>
+  <data name="Cleaning" xml:space="preserve"><value>Membersihkan {0} ({1} dari {2}), {3} sudah dihapus…</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Konfirmasi pembersihan</value></data>
+  <data name="ConfirmClean" xml:space="preserve"><value>Bersihkan {0}?
+
+{1}
+
+File yang dihapus tidak masuk Recycle Bin dan tidak bisa dikembalikan.</value></data>
+  <data name="ConfirmRecycleBin" xml:space="preserve"><value>Recycle Bin di semua drive akan dikosongkan secara permanen.</value></data>
+  <data name="Summary" xml:space="preserve"><value>{0} dibersihkan, {1} file dilewati karena sedang dipakai atau tidak bisa diakses.</value></data>
+  <data name="SummaryCancelled" xml:space="preserve"><value>Pembersihan dibatalkan. {0} sempat dibersihkan, {1} file dilewati.</value></data>
+  <data name="SummaryFreeSpace" xml:space="preserve"><value>Ruang kosong disk sistem: {0} sebelum, {1} sesudah.</value></data>
+  <data name="CleanFailed" xml:space="preserve"><value>Pembersihan gagal: {0}</value></data>
+  <data name="LogFailed" xml:space="preserve"><value>Log tidak bisa ditulis: {0}</value></data>
+  <data name="RestartAsAdmin" xml:space="preserve"><value>Jalankan ulang sebagai Administrator</value></data>
+  <data name="ElevationCancelled" xml:space="preserve"><value>Jalankan ulang dibatalkan.</value></data>
+  <data name="ElevationFailed" xml:space="preserve"><value>Tidak bisa menjalankan ulang sebagai Administrator: {0}</value></data>
 </root>

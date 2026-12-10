@@ -1,4 +1,5 @@
 using CacheSweep.App.Localization;
+using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Rules;
 using CacheSweep.Core.Scanning;
@@ -17,7 +18,7 @@ public sealed partial class RuleItemViewModel : ObservableObject
         IsSelected = Rule.Safety == Safety.Safe && CanSelect;
     }
 
-    private CleanupRule Rule => _result.Rule;
+    public CleanupRule Rule => _result.Rule;
 
     [ObservableProperty]
     private bool _isSelected;
@@ -41,7 +42,7 @@ public sealed partial class RuleItemViewModel : ObservableObject
     public string FileCountText => Text.Format("FileCount", _result.FileCount.ToString("N0", Text.Culture));
     public string? SkippedText => _result.SkippedCount > 0 ? Text.Format("Skipped", _result.SkippedCount) : null;
     public bool BlockedByAdmin { get; }
-    public bool IsCleanable => Rule.Safety is Safety.Safe or Safety.Caution;
+    public bool IsCleanable => Cleaner.CanClean(Rule);
     public bool CanSelect => IsCleanable && !BlockedByAdmin;
     public bool IsReviewOnly => Rule.Safety == Safety.ReviewOnly;
     public IReadOnlyList<string> Paths => _result.Paths;

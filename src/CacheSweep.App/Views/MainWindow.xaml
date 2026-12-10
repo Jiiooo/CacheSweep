@@ -18,10 +18,16 @@
         <DataTemplate x:Key="RuleRow" DataType="{x:Type vm:RuleItemViewModel}">
             <DockPanel Margin="18,3,4,3">
                 <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Width="22"
-                          IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}">
+                          IsChecked="{Binding IsSelected}">
                     <CheckBox.Style>
                         <Style TargetType="CheckBox">
                             <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanSelect}" Value="False">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DataContext.IsCleaning, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding IsCleanable}" Value="False">
                                     <Setter Property="Visibility" Value="Hidden" />
                                 </DataTrigger>
@@ -93,12 +99,27 @@
                 <Button DockPanel.Dock="Left" Content="{loc:Loc Cancel}" Command="{Binding ScanCancelCommand}"
                         Padding="14,5" Margin="8,0,0,0"
                         Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                <Button DockPanel.Dock="Left" Content="{loc:Loc Cancel}" Command="{Binding CleanCancelCommand}"
+                        Padding="14,5" Margin="8,0,0,0"
+                        Visibility="{Binding IsCleaning, Converter={StaticResource BoolToVisibility}}" />
+                <Button DockPanel.Dock="Right" Command="{Binding RestartAsAdminCommand}" Padding="10,5"
+                        Visibility="{Binding CanElevate, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE83D;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"
+                                   Margin="0,0,6,0" />
+                        <TextBlock Text="{loc:Loc RestartAsAdmin}" />
+                    </StackPanel>
+                </Button>
                 <TextBlock Text="{Binding SelectedTotalText}" VerticalAlignment="Center" Margin="14,0,0,0"
                            FontSize="15" />
             </DockPanel>
             <ProgressBar Height="4" Margin="0,8,0,0" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"
-                         Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Text="{Binding Status}" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="Gray" />
+            <Border Margin="0,8,0,0" Padding="10,6" BorderBrush="#2E9E44" BorderThickness="1"
+                    Visibility="{Binding Summary, Converter={StaticResource NullToCollapsed}}">
+                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            </Border>
         </StackPanel>
 
         <!-- Results, grouped by category -->
@@ -186,9 +207,7 @@
             </Grid>
         </Border>
 
-        <!-- Cleaning arrives in stage 2: the button is deliberately inert. -->
-        <Button Grid.Row="5" Content="{loc:Loc Clean}" IsEnabled="False" HorizontalAlignment="Right"
-                Padding="26,5" Margin="0,10,0,0" ToolTip="{loc:Loc CleanLater}"
-                ToolTipService.ShowOnDisabled="True" />
+        <Button Grid.Row="5" Content="{loc:Loc Clean}" Command="{Binding CleanCommand}" HorizontalAlignment="Right"
+                Padding="26,5" Margin="0,10,0,0" />
     </Grid>
 </Window>
