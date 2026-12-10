@@ -191,7 +191,7 @@ Satu jendela utama dengan dua tab, **Cache** (gambar di bawah) dan **Proyek lama
 - Klik item untuk melihat deskripsi, akibat, path lengkap, dan tombol "Buka folder".
 - Progress bar saat scan dan saat membersihkan, dengan tombol Batal.
 - Setelah selesai, tampilkan ringkasan: "12,4 GB dibersihkan, 23 file dilewati" dan ruang kosong sebelum dan sesudahnya.
-- Tema terang dan gelap mengikuti setting Windows, dengan tombol untuk mengganti.
+- Tema terang dan gelap mengikuti setting Windows, dengan tombol untuk mengganti. Pilihan lewat tombol berlaku sampai aplikasi ditutup. Warnanya ada di `Themes/Light.xaml` dan `Themes/Dark.xaml` (template kontrol sendiri karena .NET 8 belum punya tema Fluent). Dialog konfirmasi bawaan Windows tetap terang.
 - Bahasa UI: **Indonesia**, dengan teks dikumpulkan di satu file resource (`Strings.resx`) supaya bahasa Inggris bisa ditambah nanti.
 - Ukuran ditampilkan dengan satuan desimal yang konsisten (KB, MB, GB, satu angka di belakang koma).
 
