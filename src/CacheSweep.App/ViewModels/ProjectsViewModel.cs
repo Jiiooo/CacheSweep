@@ -28,17 +28,43 @@ public sealed partial class ProjectsViewModel : ObservableObject
     {
         _finder = finder;
         _cleaner = cleaner;
-        Status = Text.Get("ProjectsReady");
+        SetStatus(() => Text.Get("ProjectsReady"));
         UpdateSelectedTotal();
+    }
+
+    // Kept as functions so they can be worded again in another language.
+    private Func<string> _status = () => "";
+    private Func<string>? _summary;
+
+    public string Status => _status();
+    public string? Summary => _summary?.Invoke();
+
+    private void SetStatus(Func<string> status)
+    {
+        _status = status;
+        OnPropertyChanged(nameof(Status));
+    }
+
+    private void SetSummary(Func<string>? summary)
+    {
+        _summary = summary;
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    public void Refresh()
+    {
+        foreach (var item in Items)
+            item.Refresh();
+        UpdateSelectedTotal();
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(Summary));
     }
 
     public ObservableCollection<string> Roots { get; } = [];
     public ObservableCollection<BuildFolderViewModel> Items { get; } = [];
 
     [ObservableProperty] private string _minAgeDays = ProjectFinder.DefaultMinAgeDays.ToString();
-    [ObservableProperty] private string _status = "";
     [ObservableProperty] private string _selectedTotalText = "";
-    [ObservableProperty] private string? _summary;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RemoveRootCommand))]
@@ -98,14 +124,14 @@ public sealed partial class ProjectsViewModel : ObservableObject
         if (!TryDays(out var days))
             return;
 
-        Summary = null;
+        SetSummary(null);
         ClearResults();
         IsSearching = true;
 
         var progress = new Progress<string>(path =>
         {
             if (IsSearching)
-                Status = Text.Format("ProjectsSearching", path);
+                SetStatus(() => Text.Format("ProjectsSearching", path));
         });
 
         try
@@ -120,19 +146,19 @@ public sealed partial class ProjectsViewModel : ObservableObject
             }
 
             IsSearching = false;
-            Status = found.Count == 0
+            SetStatus(() => found.Count == 0
                 ? Text.Format("ProjectsNone", days)
-                : Text.Format("ProjectsFound", found.Count, Size(found.Sum(f => f.Bytes)));
+                : Text.Format("ProjectsFound", found.Count, Size(found.Sum(f => f.Bytes))));
         }
         catch (OperationCanceledException)
         {
             IsSearching = false;
-            Status = Text.Get("ProjectsCancelled");
+            SetStatus(() => Text.Get("ProjectsCancelled"));
         }
         catch (Exception ex)
         {
             IsSearching = false;
-            Status = Text.Format("ScanFailed", ex.Message);
+            SetStatus(() => Text.Format("ScanFailed", ex.Message));
         }
 
         UpdateSelectedTotal();
@@ -157,14 +183,14 @@ public sealed partial class ProjectsViewModel : ObservableObject
         if (!Confirm(items))
             return;
 
-        Summary = null;
+        SetSummary(null);
         IsMoving = true;
-        string summary;
+        Func<string> summary;
 
         var progress = new Progress<CleanProgress>(p =>
         {
             if (IsMoving)
-                Status = Text.Format("ProjectsMoving", p.Rule.Name.For("id"), p.Index + 1, p.Total);
+                SetStatus(() => Text.Format("ProjectsMoving", Text.Of(p.Rule.Name), p.Index + 1, p.Total));
         });
 
         try
@@ -172,7 +198,7 @@ public sealed partial class ProjectsViewModel : ObservableObject
             var report = await _cleaner.RecycleBuildFoldersAsync(
                 items.Select(i => i.Folder).ToList(), _searchedDays, progress, cancellationToken);
 
-            summary = Text.Format(
+            summary = () => Text.Format(
                 report.Cancelled ? "ProjectsSummaryCancelled" : "ProjectsSummary",
                 Size(report.RemovedBytes),
                 report.Rules.Count(r => r.SkippedCount == 0),
@@ -182,16 +208,20 @@ public sealed partial class ProjectsViewModel : ObservableObject
             {
                 CleanLog.Write(report, CleanLog.DefaultDirectory, DateTimeOffset.Now);
                 if (report.SkippedCount > 0)
-                    summary += Environment.NewLine + Text.Format("ProjectsSeeLog", CleanLog.DefaultDirectory);
+                {
+                    var moved = summary;
+                    summary = () => moved() + Environment.NewLine + Text.Format("ProjectsSeeLog", CleanLog.DefaultDirectory);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                summary += Environment.NewLine + Text.Format("LogFailed", ex.Message);
+                var described = summary;
+                summary = () => described() + Environment.NewLine + Text.Format("LogFailed", ex.Message);
             }
         }
         catch (Exception ex)
         {
-            summary = Text.Format("CleanFailed", ex.Message);
+            summary = () => Text.Format("CleanFailed", ex.Message);
         }
         finally
         {
@@ -200,7 +230,7 @@ public sealed partial class ProjectsViewModel : ObservableObject
 
         // Searching again clears the summary, so it is set afterwards.
         var search = SearchCommand.ExecuteAsync(null);
-        Summary = summary;
+        SetSummary(summary);
         await search;
     }
 

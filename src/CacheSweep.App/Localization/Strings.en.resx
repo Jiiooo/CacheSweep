@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>CacheSweep</value></data>
+  <data name="Disk" xml:space="preserve"><value>Disk {0}</value></data>
+  <data name="DiskUsage" xml:space="preserve"><value>{0} / {1} used ({2} free)</value></data>
+  <data name="Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SelectedTotal" xml:space="preserve"><value>Ready to clean: {0} selected</value></data>
+  <data name="Ready" xml:space="preserve"><value>Press Scan to look for caches and junk files. Scanning changes nothing.</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Scanning {0} ({1} of {2})…</value></data>
+  <data name="ScanDone" xml:space="preserve"><value>Scan finished: {0} is in categories that can be cleaned.</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Scan cancelled. The results shown are incomplete.</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Scan failed: {0}</value></data>
+  <data name="RulesWarning" xml:space="preserve"><value>Rule warning: {0}</value></data>
+  <data name="GroupReview" xml:space="preserve"><value>Review manually</value></data>
+  <data name="GroupInfo" xml:space="preserve"><value>Information</value></data>
+  <data name="SafetySafe" xml:space="preserve"><value>Safe to delete</value></data>
+  <data name="SafetyCaution" xml:space="preserve"><value>Be careful</value></data>
+  <data name="SafetyReviewOnly" xml:space="preserve"><value>Review manually, never deleted by this app</value></data>
+  <data name="SafetyInfo" xml:space="preserve"><value>Information only</value></data>
+  <data name="Description" xml:space="preserve"><value>What it is</value></data>
+  <data name="Consequence" xml:space="preserve"><value>Effect and advice</value></data>
+  <data name="FileCount" xml:space="preserve"><value>Files: {0}</value></data>
+  <data name="Skipped" xml:space="preserve"><value>Locations that could not be read and were skipped: {0}</value></data>
+  <data name="NeedsAdmin" xml:space="preserve"><value>Needs Administrator rights. Without them the size may be smaller than it really is.</value></data>
+  <data name="Paths" xml:space="preserve"><value>Locations</value></data>
+  <data name="LargestFiles" xml:space="preserve"><value>Largest files</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Clean" xml:space="preserve"><value>Clean</value></data>
+  <data name="SelectItem" xml:space="preserve"><value>Select an item to see its details.</value></data>
+  <data name="Cleaning" xml:space="preserve"><value>Cleaning {0} ({1} of {2}), {3} removed so far…</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Confirm cleanup</value></data>
+  <data name="ConfirmClean" xml:space="preserve"><value>Clean {0}?
+
+{1}
+
+Deleted files do not go to the Recycle Bin and cannot be restored.</value></data>
+  <data name="ConfirmRecycleBin" xml:space="preserve"><value>The Recycle Bin on all drives will be emptied permanently.</value></data>
+  <data name="Summary" xml:space="preserve"><value>{0} cleaned. Files skipped because they are in use or not accessible: {1}.</value></data>
+  <data name="SummaryCancelled" xml:space="preserve"><value>Cleanup cancelled. {0} was cleaned before that. Files skipped: {1}.</value></data>
+  <data name="SummaryFreeSpace" xml:space="preserve"><value>Free space on the system disk: {0} before, {1} after.</value></data>
+  <data name="CleanFailed" xml:space="preserve"><value>Cleanup failed: {0}</value></data>
+  <data name="LogFailed" xml:space="preserve"><value>The log could not be written: {0}</value></data>
+  <data name="RestartAsAdmin" xml:space="preserve"><value>Restart as Administrator</value></data>
+  <data name="ElevationCancelled" xml:space="preserve"><value>Restart cancelled.</value></data>
+  <data name="ElevationFailed" xml:space="preserve"><value>Could not restart as Administrator: {0}</value></data>
+  <data name="TabCache" xml:space="preserve"><value>Cache</value></data>
+  <data name="TabProjects" xml:space="preserve"><value>Old projects</value></data>
+  <data name="ProjectsIntro" xml:space="preserve"><value>Find build folders (node_modules, bin, obj, build and the like) in projects that have not changed for a long time. A build or install creates them again. Searching changes nothing.</value></data>
+  <data name="ProjectsReady" xml:space="preserve"><value>Add the folders that contain your projects, then press Search.</value></data>
+  <data name="ProjectsPickTitle" xml:space="preserve"><value>Choose folders that contain projects</value></data>
+  <data name="ProjectsAddRoot" xml:space="preserve"><value>Add folder…</value></data>
+  <data name="ProjectsRemoveRoot" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="ProjectsAgeBefore" xml:space="preserve"><value>Only projects unchanged for more than</value></data>
+  <data name="ProjectsAgeAfter" xml:space="preserve"><value>days</value></data>
+  <data name="ProjectsSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="ProjectsSearching" xml:space="preserve"><value>Checking {0}</value></data>
+  <data name="ProjectsNone" xml:space="preserve"><value>No build folders in projects unchanged for more than {0} days.</value></data>
+  <data name="ProjectsFound" xml:space="preserve"><value>Build folders found: {0}, {1} in total.</value></data>
+  <data name="ProjectsCancelled" xml:space="preserve"><value>Search cancelled.</value></data>
+  <data name="ProjectDetails" xml:space="preserve"><value>Project {0} · last changed {1} · files: {2}</value></data>
+  <data name="ProjectNeverModified" xml:space="preserve"><value>unknown</value></data>
+  <data name="ProjectsSelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="ProjectsSelectedTotal" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="ProjectsMove" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="ProjectsMoving" xml:space="preserve"><value>Moving {0} ({1} of {2})…</value></data>
+  <data name="ProjectsConfirm" xml:space="preserve"><value>Move folders to the Recycle Bin? Folders: {0}, total {1}.
+
+{2}
+
+They can be restored from the Recycle Bin. If Windows asks whether to delete permanently (for example because a folder is too large), answer "No" so the folder stays safe. Disk space is only freed once the Recycle Bin is emptied.</value></data>
+  <data name="ProjectsConfirmMore" xml:space="preserve"><value>• …and {0} more</value></data>
+  <data name="ProjectsSummary" xml:space="preserve"><value>{0} moved to the Recycle Bin. Folders moved: {1}, skipped: {2}. Disk space is only freed once the Recycle Bin is emptied.</value></data>
+  <data name="ProjectsSummaryCancelled" xml:space="preserve"><value>Move cancelled. {0} was moved before that. Folders moved: {1}, skipped: {2}.</value></data>
+  <data name="ProjectsSeeLog" xml:space="preserve"><value>The log says why folders were skipped: {0}</value></data>
+  <data name="BlockProtected" xml:space="preserve"><value>Protected: it is in Documents, Desktop, OneDrive or another location that must not be touched.</value></data>
+  <data name="BlockContainsLink" xml:space="preserve"><value>Contains a junction or symlink (for example from pnpm), so it is not moved.</value></data>
+  <data name="BlockContainsGit" xml:space="preserve"><value>Contains a .git folder, so it is not moved.</value></data>
+  <data name="BlockNoRecycleBin" xml:space="preserve"><value>This drive has no Recycle Bin, so it is not moved.</value></data>
+  <data name="BlockUnreadable" xml:space="preserve"><value>Part of it cannot be read, so it is not moved.</value></data>
+  <data name="BlockPathTooLong" xml:space="preserve"><value>Contains paths longer than 260 characters that do not fit in the Recycle Bin, so it is not moved.</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Switch light/dark theme</value></data>
+  <data name="RuleWarningUserFileIgnored" xml:space="preserve"><value>The file was ignored: {0}</value></data>
+  <data name="RuleWarningMissingId" xml:space="preserve"><value>A rule without an id was ignored.</value></data>
+  <data name="LanguageCode" xml:space="preserve"><value>EN</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>Ganti ke Bahasa Indonesia</value></data>
+  <data name="SettingsFailed" xml:space="preserve"><value>The language choice could not be saved: {0}</value></data>
+</root>

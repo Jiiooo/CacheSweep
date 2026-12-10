@@ -12,6 +12,9 @@ public sealed partial class BuildFolderViewModel(BuildFolder folder) : Observabl
     private bool _isSelected;
 
     public BuildFolder Folder => folder;
+
+    /// <summary>Re-reads every text, after a language change.</summary>
+    public void Refresh() => OnPropertyChanged(string.Empty);
     public string Path => folder.Path;
     public long Bytes => folder.Bytes;
     public string SizeText => SizeFormatter.Format(folder.Bytes, Text.Culture);

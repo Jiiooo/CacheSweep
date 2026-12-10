@@ -86,4 +86,7 @@ Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau men
   <data name="ToggleTheme" xml:space="preserve"><value>Ganti tema terang/gelap</value></data>
   <data name="RuleWarningUserFileIgnored" xml:space="preserve"><value>File diabaikan: {0}</value></data>
   <data name="RuleWarningMissingId" xml:space="preserve"><value>Aturan tanpa id diabaikan.</value></data>
+  <data name="LanguageCode" xml:space="preserve"><value>ID</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>Switch to English</value></data>
+  <data name="SettingsFailed" xml:space="preserve"><value>Pilihan bahasa tidak bisa disimpan: {0}</value></data>
 </root>

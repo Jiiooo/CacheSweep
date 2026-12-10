@@ -20,23 +20,26 @@ public sealed partial class RuleItemViewModel : ObservableObject
 
     public CleanupRule Rule => _result.Rule;
 
+    /// <summary>Re-reads every text, after a language change.</summary>
+    public void Refresh() => OnPropertyChanged(string.Empty);
+
     [ObservableProperty]
     private bool _isSelected;
 
     [ObservableProperty]
     private CategoryViewModel? _category;
 
-    public string Name => Rule.Name.For("id");
+    public string Name => Text.Of(Rule.Name);
     public string CategoryName => Rule.Safety switch
     {
         Safety.ReviewOnly => Text.Get("GroupReview"),
         Safety.Info => Text.Get("GroupInfo"),
-        _ => Rule.Category.For("id")
+        _ => Text.Of(Rule.Category)
     };
     public Safety Safety => Rule.Safety;
     public string SafetyText => Text.Get("Safety" + Rule.Safety);
-    public string Description => Rule.Description.For("id");
-    public string Consequence => Rule.Consequence.For("id");
+    public string Description => Text.Of(Rule.Description);
+    public string Consequence => Text.Of(Rule.Consequence);
     public long Bytes => _result.TotalBytes;
     public string SizeText => SizeFormatter.Format(Bytes, Text.Culture);
     public string FileCountText => Text.Format("FileCount", _result.FileCount.ToString("N0", Text.Culture));

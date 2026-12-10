@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using CacheSweep.App.Localization;
+using CacheSweep.Core;
 using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Projects;
@@ -35,25 +36,71 @@ public sealed partial class MainViewModel : ObservableObject
         Projects = new ProjectsViewModel(new ProjectFinder(fileSystem, recycleBin, guard), _cleaner);
         _rules = RuleLoader.Load(AppContext.BaseDirectory);
 
-        Status = _rules.Warnings.Count > 0
+        SetStatus(() => _rules.Warnings.Count > 0
             ? Text.Format("RulesWarning", string.Join("; ", _rules.Warnings.Select(Describe)))
-            : Text.Get("Ready");
+            : Text.Get("Ready"));
 
         RefreshDisk();
         UpdateSelectedTotal();
+        Text.Changed += OnLanguageChanged;
+    }
+
+    // Status and summary are kept as functions so they can be worded again in another language.
+    private Func<string> _status = () => "";
+    private Func<string>? _summary;
+
+    public string Status => _status();
+    public string? Summary => _summary?.Invoke();
+
+    private void SetStatus(Func<string> status)
+    {
+        _status = status;
+        OnPropertyChanged(nameof(Status));
+    }
+
+    private void SetSummary(Func<string>? summary)
+    {
+        _summary = summary;
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    [RelayCommand]
+    private void SwitchLanguage()
+    {
+        var language = Text.Language == AppLanguage.English ? AppLanguage.Indonesian : AppLanguage.English;
+        Text.Use(language);
+
+        try
+        {
+            (AppSettings.Load(AppSettings.DefaultPath) with { Language = language }).Save(AppSettings.DefaultPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(() => Text.Format("SettingsFailed", ex.Message));
+        }
+    }
+
+    private void OnLanguageChanged()
+    {
+        RefreshDisk();
+        UpdateSelectedTotal();
+        foreach (var item in _found)
+            item.Refresh();
+        RebuildItems();
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(Summary));
+        Projects.Refresh();
     }
 
     public ProjectsViewModel Projects { get; }
     public ObservableCollection<RuleItemViewModel> Items { get; } = [];
 
     [ObservableProperty] private RuleItemViewModel? _selectedItem;
-    [ObservableProperty] private string _status = "";
     [ObservableProperty] private string _selectedTotalText = "";
     [ObservableProperty] private string _diskName = "";
     [ObservableProperty] private string _diskUsageText = "";
     [ObservableProperty] private double _diskUsedPercent;
     [ObservableProperty] private double _progressPercent;
-    [ObservableProperty] private string? _summary;
     [ObservableProperty] private bool _canElevate;
 
     [ObservableProperty]
@@ -77,7 +124,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanScan))]
     private async Task ScanAsync(CancellationToken cancellationToken)
     {
-        Summary = null;
+        SetSummary(null);
         CanElevate = false;
         IsScanning = true;
         ProgressPercent = 0;
@@ -92,15 +139,15 @@ public sealed partial class MainViewModel : ObservableObject
         {
             await _scanner.ScanAsync(_rules.Rules, progress, cancellationToken);
             var total = _found.Where(i => i.IsCleanable).Sum(i => i.Bytes);
-            Status = Text.Format("ScanDone", SizeFormatter.Format(total, Text.Culture));
+            SetStatus(() => Text.Format("ScanDone", Size(total)));
         }
         catch (OperationCanceledException)
         {
-            Status = Text.Get("ScanCancelled");
+            SetStatus(() => Text.Get("ScanCancelled"));
         }
         catch (Exception ex)
         {
-            Status = Text.Format("ScanFailed", ex.Message);
+            SetStatus(() => Text.Format("ScanFailed", ex.Message));
         }
         finally
         {
@@ -118,7 +165,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (progress.Result is null)
         {
-            Status = Text.Format("Scanning", progress.Rule.Name.For("id"), progress.Completed + 1, progress.Total);
+            SetStatus(() => Text.Format("Scanning", Text.Of(progress.Rule.Name), progress.Completed + 1, progress.Total));
             return;
         }
 
@@ -180,10 +227,10 @@ public sealed partial class MainViewModel : ObservableObject
         if (!Confirm(items))
             return;
 
-        Summary = null;
+        SetSummary(null);
         ProgressPercent = 0;
         IsCleaning = true;
-        string summary;
+        Func<string> summary;
 
         var expectedBytes = items.Sum(i => i.Bytes);
         var progress = new Progress<CleanProgress>(p =>
@@ -194,14 +241,15 @@ public sealed partial class MainViewModel : ObservableObject
             ProgressPercent = expectedBytes > 0
                 ? Math.Min(100, 100.0 * p.RemovedBytes / expectedBytes)
                 : 100.0 * p.Index / p.Total;
-            Status = Text.Format("Cleaning", p.Rule.Name.For("id"), p.Index + 1, p.Total, Size(p.RemovedBytes));
+            SetStatus(() => Text.Format("Cleaning", Text.Of(p.Rule.Name), p.Index + 1, p.Total, Size(p.RemovedBytes)));
         });
 
         try
         {
             var freeBefore = SystemDriveFreeSpace();
             var report = await _cleaner.CleanAsync(items.Select(i => i.Rule).ToList(), progress, cancellationToken);
-            summary = Describe(report, freeBefore, SystemDriveFreeSpace());
+            var freeAfter = SystemDriveFreeSpace();
+            summary = () => Describe(report, freeBefore, freeAfter);
 
             try
             {
@@ -209,12 +257,13 @@ public sealed partial class MainViewModel : ObservableObject
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                summary += Environment.NewLine + Text.Format("LogFailed", ex.Message);
+                var described = summary;
+                summary = () => described() + Environment.NewLine + Text.Format("LogFailed", ex.Message);
             }
         }
         catch (Exception ex)
         {
-            summary = Text.Format("CleanFailed", ex.Message);
+            summary = () => Text.Format("CleanFailed", ex.Message);
         }
         finally
         {
@@ -223,7 +272,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         // Fresh numbers for what is left. Starting a scan clears the summary, so it is set afterwards.
         var rescan = ScanCommand.ExecuteAsync(null);
-        Summary = summary;
+        SetSummary(summary);
         await rescan;
     }
 
@@ -267,9 +316,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (Win32Exception ex)
         {
-            Status = ex.NativeErrorCode == ElevationCancelled
+            SetStatus(() => ex.NativeErrorCode == ElevationCancelled
                 ? Text.Get("ElevationCancelled")
-                : Text.Format("ElevationFailed", ex.Message);
+                : Text.Format("ElevationFailed", ex.Message));
         }
     }
 
