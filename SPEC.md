@@ -1,0 +1,209 @@
+# CacheSweep: Spesifikasi Aplikasi
+
+Aplikasi desktop Windows untuk **mendeteksi dan membersihkan cache dan file sampah**, termasuk cache developer yang tidak disentuh Disk Cleanup bawaan Windows. Setiap item dijelaskan dengan bahasa sederhana: apa isinya, dan apa akibatnya kalau dihapus.
+
+Asal ide: pembersihan manual di laptop Linux pemilik proyek berhasil menaikkan ruang kosong dari 23 GB menjadi 37 GB. Sumber terbesarnya adalah cache Gradle, browser, npm, pip, paket sistem, log, dan emulator Android. CacheSweep mengotomatiskan proses itu untuk Windows.
+
+Pemilik: Januar Rio Grace Sitorus (GitHub `Jiiooo`). Proyek ini juga akan masuk ke portofolio (januar-rio.vercel.app, kategori *Tools*).
+
+---
+
+## 1. Teknologi
+
+| Bagian | Pilihan |
+|---|---|
+| Bahasa | C# 12 |
+| Runtime | .NET 8 (LTS) |
+| UI | WPF, pola MVVM dengan `CommunityToolkit.Mvvm` |
+| Tes | xUnit |
+| Distribusi | `dotnet publish` single-file, self-contained, `win-x64` → satu `CacheSweep.exe` |
+
+Jangan menambah library lain tanpa alasan yang jelas. Kalau perlu, tulis alasannya di commit message.
+
+## 2. Struktur proyek
+
+```text
+CacheSweep/
+  CacheSweep.sln
+  src/
+    CacheSweep.Core/          class library, target net8.0 (tanpa WPF, bisa dites)
+      Rules/            model aturan + pemuat rules.json
+      Scanning/         Scanner, hasil scan, hitung ukuran
+      Cleaning/         Cleaner, laporan hasil pembersihan
+      Platform/         P/Invoke (Recycle Bin, cek Admin), path expander
+      rules.json        daftar aturan bawaan (EmbeddedResource)
+    CacheSweep.App/           WPF, target net8.0-windows
+      Views/ ViewModels/ Converters/ Assets/
+      app.manifest      requestedExecutionLevel = asInvoker
+  tests/
+    CacheSweep.Core.Tests/    xUnit, memakai folder sementara sebagai sandbox
+  docs/screenshots/
+  README.md  LICENSE (MIT)  .gitignore (template VisualStudio)
+```
+
+## 3. Model aturan (`rules.json`)
+
+Semua lokasi yang dideteksi didefinisikan di `rules.json`, bukan di kode. Pengguna boleh menaruh `rules.user.json` di samping `CacheSweep.exe` untuk menambah atau menimpa aturan (dicocokkan berdasarkan `id`).
+
+```json
+{
+  "id": "npm-cache",
+  "category": "Developer",
+  "name": "npm cache",
+  "paths": ["%LOCALAPPDATA%\\npm-cache"],
+  "pattern": "*",
+  "safety": "Caution",
+  "action": "Delete",
+  "requiresAdmin": false,
+  "minAgeDays": 0,
+  "description": "Paket npm yang sudah pernah diunduh.",
+  "consequence": "npm install berikutnya mengunduh ulang paketnya."
+}
+```
+
+- `paths`: boleh memakai variabel lingkungan (`%TEMP%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%USERPROFILE%`, `%WINDIR%`, `%PROGRAMDATA%`, `%SystemDrive%`) dan wildcard satu tingkat folder (`*`), misalnya `...\User Data\*\Cache`.
+- `safety`: `Safe` (🟢), `Caution` (🟡), `ReviewOnly` (🔴, tidak pernah dihapus aplikasi), `Info` (ℹ️, hanya ditampilkan).
+- `action`: `Delete` (hapus isi folder, folder itu sendiri tetap ada), `RecycleBin` (pindahkan ke Recycle Bin), `EmptyRecycleBin`, `None`.
+- `minAgeDays`: hanya file yang `LastWriteTime`-nya lebih lama dari N hari.
+
+## 4. Daftar aturan bawaan
+
+Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimasukkan. Kalau path tidak ada di mesin, aturan dilewati tanpa error.
+
+### 🟢 Safe
+| id | Lokasi | Catatan |
+|---|---|---|
+| user-temp | `%TEMP%\*` | `minAgeDays: 1` |
+| chrome-cache | `%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache`, `...\*\Code Cache`, `...\*\GPUCache` | Hanya folder cache. **Jangan** sentuh Cookies, Login Data, History, dll. |
+| edge-cache | Sama, di bawah `%LOCALAPPDATA%\Microsoft\Edge\User Data\*\` | Sama seperti Chrome |
+| firefox-cache | `%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2` | |
+| discord-cache | `%APPDATA%\discord\Cache`, `Code Cache`, `GPUCache` | |
+| vscode-cache | `%APPDATA%\Code\Cache`, `CachedData`, `CachedExtensionVSIXs`, `Code Cache`, `GPUCache` | |
+| spotify-cache | `%LOCALAPPDATA%\Spotify\Data` *(cek)* | |
+| crash-dumps | `%LOCALAPPDATA%\CrashDumps` | |
+| wer-user | `%LOCALAPPDATA%\Microsoft\Windows\WER\ReportArchive`, `ReportQueue` | |
+| thumbcache | `%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db` | Biasanya terkunci Explorer, jadi dilewati. Itu normal. |
+
+### 🟡 Caution
+| id | Lokasi | Admin | Catatan |
+|---|---|---|---|
+| windows-temp | `%WINDIR%\Temp\*` | ya | `minAgeDays: 1` |
+| wu-download | `%WINDIR%\SoftwareDistribution\Download` | ya | Jangan menghentikan service Windows Update di v1. File terkunci dilewati. |
+| delivery-opt | `%WINDIR%\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache` | ya | |
+| wer-system | `%PROGRAMDATA%\Microsoft\Windows\WER\ReportArchive`, `ReportQueue` | ya | |
+| recycle-bin | semua drive | tidak | `action: EmptyRecycleBin`, ukuran lewat `SHQueryRecycleBin` |
+| npm-cache | `%LOCALAPPDATA%\npm-cache` | tidak | |
+| yarn-cache | `%LOCALAPPDATA%\Yarn\Cache` | tidak | |
+| pip-cache | `%LOCALAPPDATA%\pip\Cache` | tidak | |
+| nuget-cache | `%USERPROFILE%\.nuget\packages` | tidak | Restore berikutnya lebih lama |
+| gradle-cache | `%USERPROFILE%\.gradle\caches` | tidak | Build Android berikutnya jauh lebih lama |
+| gradle-dists | `%USERPROFILE%\.gradle\wrapper\dists\*` | tidak | **Simpan versi terbaru**, hapus sisanya |
+
+### 🔴 ReviewOnly (hanya dilaporkan, tombol "Buka folder")
+| id | Lokasi | Catatan |
+|---|---|---|
+| android-avd | `%USERPROFILE%\.android\avd\*` | Sarankan "Wipe Data" lewat Android Studio |
+| android-images | `%LOCALAPPDATA%\Android\Sdk\system-images\*\*\*` | Sarankan hapus lewat SDK Manager |
+| pub-cache | `%LOCALAPPDATA%\Pub\Cache` | Cache Flutter/Dart |
+| windows-old | `%SystemDrive%\Windows.old` | Sarankan Settings → Storage → Temporary files |
+| downloads | `%USERPROFILE%\Downloads` | Tampilkan ukuran dan 10 file terbesar |
+
+### ℹ️ Info
+| id | Lokasi | Catatan |
+|---|---|---|
+| hiberfil | `%SystemDrive%\hiberfil.sys` | Jelaskan `powercfg /h off`, tapi jangan jalankan |
+| pagefile | `%SystemDrive%\pagefile.sys` | Jangan disentuh |
+
+### Proyek lama (fitur terpisah, Tahap 3)
+Pengguna memilih satu atau beberapa folder akar (misalnya `D:\Project Program`). CacheSweep mencari folder build yang bisa dibuat ulang **di proyek yang tidak diubah lebih dari 30 hari** (bisa diatur):
+
+| Folder | Hanya jika di folder yang sama ada |
+|---|---|
+| `node_modules` | `package.json` |
+| `bin`, `obj` | `*.csproj` / `*.vbproj` / `*.fsproj` |
+| `build`, `.dart_tool` | `pubspec.yaml` |
+| `build`, `.gradle` | `build.gradle` / `build.gradle.kts` / `settings.gradle*` |
+| `dist`, `.next`, `.astro` | `package.json` |
+| `__pycache__`, `.venv` | `*.py` / `requirements.txt` / `pyproject.toml` |
+
+Aksi default untuk proyek lama: `RecycleBin`. Jangan pernah masuk ke folder `.git`.
+
+## 5. Aturan keamanan (wajib)
+
+1. **Scan tidak pernah mengubah apa pun.** Penghapusan hanya terjadi setelah pengguna mencentang item dan menekan **Bersihkan**, lalu menyetujui dialog konfirmasi yang menyebut total ukuran.
+2. **Jangan ikuti reparse point** (junction, symlink, OneDrive placeholder). Cek `FileAttributes.ReparsePoint` sebelum masuk folder atau menghapus. Ini mencegah penghapusan di luar target.
+3. **Daftar larangan keras** di kode (bukan di `rules.json`), dicek sebelum setiap penghapusan: akar drive, `%WINDIR%` dan `System32`, `Program Files*`, `%USERPROFILE%` itu sendiri, Documents, Desktop, Pictures, Videos, Music, folder OneDrive, dan apa pun di dalam `.git`. Path hasil ekspansi harus benar-benar berada di dalam path aturan (`Path.GetFullPath` + cek prefix).
+4. File terkunci atau ditolak aksesnya **dilewati**, lalu dihitung dan dilaporkan ("23 file dilewati karena sedang dipakai"). Jangan memaksa, dan jangan menghentikan proses atau service.
+5. Aplikasi berjalan sebagai pengguna biasa. Item yang perlu Admin tampil dengan ikon perisai dan nonaktif, ditambah tombol **"Jalankan ulang sebagai Administrator"** (`ProcessStartInfo` dengan `Verb = "runas"`). Jangan pernah meminta atau menyimpan password.
+6. `ReviewOnly` dan `Info` tidak punya jalur kode yang bisa menghapus.
+7. Setiap pembersihan ditulis ke log di `%LOCALAPPDATA%\CacheSweep\logs\` (waktu, aturan, jumlah file, byte, file yang dilewati).
+
+## 6. Scanner dan Cleaner
+
+- Scan berjalan async, bisa dibatalkan (`CancellationToken`), melaporkan progres per aturan, dan **tidak membekukan UI**.
+- Hitung ukuran dengan enumerasi `FileSystemInfo` biasa, dengan `IgnoreInaccessible = true` dan `AttributesToSkip = ReparsePoint`.
+- Hasil per aturan: ukuran total, jumlah file, path yang ditemukan, dan error yang dilewati.
+- `Delete` menghapus **isi** folder target dari file paling dalam, lalu folder kosongnya. Folder target sendiri tetap ada.
+- Recycle Bin: P/Invoke `SHQueryRecycleBinW` dan `SHEmptyRecycleBinW` (tanpa dialog Windows dan tanpa suara).
+- Pindah ke Recycle Bin: `Microsoft.VisualBasic.FileIO.FileSystem.DeleteDirectory(..., RecycleOption.SendToRecycleBin)` atau `SHFileOperation`.
+- `CacheSweep.Core` tidak boleh bergantung pada WPF. Semua akses file lewat abstraksi tipis agar bisa dites di folder sandbox.
+
+## 7. Tampilan (WPF)
+
+Satu jendela utama:
+
+```text
+┌ CacheSweep ─────────────────────────────────────── [☀/☾] ┐
+│ Disk C:  ████████████░░░░  178 GB / 237 GB          │
+│ [ Scan ]   Bisa dibersihkan: 12,4 GB terpilih       │
+├─────────────────────────────────────────────────────┤
+│ ▾ Browser                                    2,1 GB │
+│   ☑ 🟢 Chrome cache                          1,6 GB │
+│   ☑ 🟢 Edge cache                            0,5 GB │
+│ ▾ Developer                                  6,8 GB │
+│   ☐ 🟡 Gradle cache                          4,2 GB │
+│ ▾ Tinjau manual                             19,1 GB │
+│     🔴 Emulator Android        [Buka folder] 11,0 GB│
+├─────────────────────────────────────────────────────┤
+│ Panel detail: deskripsi, akibat, path, jumlah file │
+│                                     [ Bersihkan ]   │
+└─────────────────────────────────────────────────────┘
+```
+
+- Daftar dikelompokkan per kategori dan diurutkan dari yang terbesar. Item 🟢 dicentang otomatis, 🟡 tidak.
+- Klik item untuk melihat deskripsi, akibat, path lengkap, dan tombol "Buka folder".
+- Progress bar saat scan dan saat membersihkan, dengan tombol Batal.
+- Setelah selesai, tampilkan ringkasan: "12,4 GB dibersihkan, 23 file dilewati" dan ruang kosong sebelum dan sesudahnya.
+- Tema terang dan gelap mengikuti setting Windows, dengan tombol untuk mengganti.
+- Bahasa UI: **Indonesia**, dengan teks dikumpulkan di satu file resource (`Strings.resx`) supaya bahasa Inggris bisa ditambah nanti.
+- Ukuran ditampilkan dengan satuan desimal yang konsisten (KB, MB, GB, satu angka di belakang koma).
+
+## 8. Tahapan dan kriteria selesai
+
+Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, commit sendiri.
+
+**Tahap 1: Inti dan scan (belum ada penghapusan)**
+- Solution, tiga proyek, `.gitignore`, LICENSE MIT.
+- Model aturan, pemuat `rules.json` + `rules.user.json`, path expander dengan wildcard.
+- Scanner async dengan progres dan pembatalan.
+- UI: tombol Scan, daftar berkelompok, panel detail, ukuran disk.
+- Tes: ekspansi path, wildcard, `minAgeDays`, reparse point dilewati, path di luar target ditolak.
+- **Selesai jika** aplikasi bisa scan laptop sungguhan dan menampilkan ukuran yang masuk akal, tanpa mengubah satu file pun.
+
+**Tahap 2: Pembersihan**
+- Cleaner, dialog konfirmasi, ringkasan hasil, log, Recycle Bin.
+- Item Admin dan tombol jalankan ulang sebagai Administrator.
+- Tes: hanya isi target yang terhapus, file terkunci dilewati dan dihitung, daftar larangan menolak path terlarang.
+- **Selesai jika** membersihkan item 🟢 di laptop sungguhan berhasil dan ruang kosong bertambah sesuai perkiraan.
+
+**Tahap 3: Proyek lama**
+- Pilih folder akar, deteksi folder build sesuai tabel di bagian 4, ambang hari bisa diatur, aksi ke Recycle Bin.
+
+**Tahap 4: Rilis dan portofolio**
+- Ikon aplikasi, `dotnet publish` single-file, uji `CacheSweep.exe` di luar Visual Studio.
+- README bahasa Inggris: deskripsi, screenshot terang dan gelap, GIF demo, cara build, daftar yang dideteksi, catatan keamanan.
+- GitHub Release dengan `CacheSweep.exe`.
+
+## 9. Di luar cakupan v1
+
+Penjadwalan otomatis, registry cleaner, uninstall aplikasi, defrag, mengubah setting Windows (hibernasi, pagefile, service). Jangan dibuat.
