@@ -16,6 +16,11 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>CacheSweep</AssemblyName>
+    <ApplicationIcon>Assets\CacheSweep.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\CacheSweep.ico" />
+  </ItemGroup>
 
 </Project>

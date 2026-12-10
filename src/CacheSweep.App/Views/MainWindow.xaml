@@ -7,7 +7,7 @@
         xmlns:loc="clr-namespace:CacheSweep.App.Localization"
         Title="{loc:Loc AppTitle}" Height="720" Width="820" MinHeight="520" MinWidth="620"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
-        Style="{StaticResource ThemedWindow}">
+        Style="{StaticResource ThemedWindow}" Icon="/Assets/CacheSweep.ico">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
