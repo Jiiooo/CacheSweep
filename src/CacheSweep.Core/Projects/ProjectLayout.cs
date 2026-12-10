@@ -52,7 +52,8 @@ internal static class ProjectLayout
 
     /// <summary>
     /// The latest write time of any file in the project. Build output and ".git" do not count, and
-    /// links are not followed.
+    /// links are not followed. A folder that cannot be read may hide recent work, so the project then
+    /// counts as modified just now (<see cref="DateTime.MaxValue"/>) and is never treated as old.
     /// </summary>
     public static DateTime LastModifiedUtc(IFileSystem fileSystem, string project, CancellationToken token)
     {
@@ -63,7 +64,16 @@ internal static class ProjectLayout
         while (pending.TryPop(out var directory))
         {
             token.ThrowIfCancellationRequested();
-            var entries = List(fileSystem, directory);
+            List<FileSystemInfo> entries;
+            try
+            {
+                entries = fileSystem.Enumerate(directory).ToList();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return DateTime.MaxValue;
+            }
+
             foreach (var entry in entries)
             {
                 if (entry is FileInfo)

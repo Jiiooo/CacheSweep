@@ -12,6 +12,13 @@ public sealed class ProjectFinder(
 {
     public const int DefaultMinAgeDays = 30;
 
+    /// <summary>At zero days, projects being worked on right now would be offered up.</summary>
+    public const int MinimumAgeDays = 1;
+
+    /// <summary>Rejects an age threshold below <see cref="MinimumAgeDays"/>.</summary>
+    public static void ValidateMinAgeDays(int minAgeDays) =>
+        ArgumentOutOfRangeException.ThrowIfLessThan(minAgeDays, MinimumAgeDays);
+
     private const long ProgressIntervalMs = 100;
 
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
@@ -21,9 +28,12 @@ public sealed class ProjectFinder(
         IReadOnlyList<string> roots,
         int minAgeDays,
         IProgress<string>? progress = null,
-        CancellationToken cancellationToken = default) =>
-        Task.Run<IReadOnlyList<BuildFolder>>(
+        CancellationToken cancellationToken = default)
+    {
+        ValidateMinAgeDays(minAgeDays);
+        return Task.Run<IReadOnlyList<BuildFolder>>(
             () => Find(roots, minAgeDays, progress, cancellationToken), cancellationToken);
+    }
 
     private List<BuildFolder> Find(
         IReadOnlyList<string> roots, int minAgeDays, IProgress<string>? progress, CancellationToken token)

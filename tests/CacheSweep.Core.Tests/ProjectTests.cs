@@ -228,4 +228,72 @@ public sealed class ProjectTests : IDisposable
         Assert.Equal(1, report.SkippedCount);
         Assert.Empty(_bin.Moved);
     }
+
+    /// <summary>The real file system, except that one folder cannot be listed.</summary>
+    private sealed class UnreadableFolder(string unreadable) : IFileSystem
+    {
+        private readonly PhysicalFileSystem _inner = new();
+
+        public FileSystemInfo? GetEntry(string path) => _inner.GetEntry(path);
+
+        public IEnumerable<FileSystemInfo> Enumerate(string directory, string pattern = "*") =>
+            IsUnreadable(directory) ? throw new UnauthorizedAccessException(directory) : _inner.Enumerate(directory, pattern);
+
+        public IEnumerable<FileSystemInfo> EnumerateAll(string directory) =>
+            IsUnreadable(directory) ? throw new UnauthorizedAccessException(directory) : _inner.EnumerateAll(directory);
+
+        public void DeleteFile(string path) => throw new InvalidOperationException();
+        public void DeleteEmptyDirectory(string path) => throw new InvalidOperationException();
+
+        private bool IsUnreadable(string directory) =>
+            Path.TrimEndingDirectorySeparator(directory).Equals(unreadable, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task A_project_with_an_unreadable_folder_is_never_treated_as_old()
+    {
+        _box.File_(@"root\app\package.json", ageDays: Old);
+        _box.File_(@"root\app\node_modules\x.js", 10, ageDays: Old);
+        _box.File_(@"root\app\src\recent.js", ageDays: Old);
+        var files = new UnreadableFolder(_box.PathOf(@"root\app\src"));
+
+        var found = await new ProjectFinder(files, _bin, new PathGuard(new ProtectedFolders()))
+            .FindAsync([_box.PathOf("root")], 30);
+
+        Assert.Empty(found);
+    }
+
+    [Fact]
+    public async Task A_folder_that_became_unreadable_after_the_search_is_not_moved()
+    {
+        _box.File_(@"root\app\package.json", ageDays: Old);
+        _box.File_(@"root\app\node_modules\x.js", 10, ageDays: Old);
+        _box.File_(@"root\app\src\recent.js", ageDays: Old);
+        var found = await Find();
+        Assert.Single(found);
+
+        var files = new UnreadableFolder(_box.PathOf(@"root\app\src"));
+        var report = await new Cleaner(files, new PathExpander(files), _bin, new PathGuard(new ProtectedFolders()))
+            .RecycleBuildFoldersAsync(found, 30);
+
+        Assert.Empty(_bin.Moved);
+        Assert.Equal(1, report.SkippedCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public async Task An_age_threshold_below_one_day_is_rejected(int days)
+    {
+        _box.File_(@"root\app\package.json");
+        _box.File_(@"root\app\node_modules\x.js");
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            new ProjectFinder(_files, _bin, new PathGuard(new ProtectedFolders()))
+                .FindAsync([_box.PathOf("root")], days));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            new Cleaner(_files, new PathExpander(_files), _bin, new PathGuard(new ProtectedFolders()))
+                .RecycleBuildFoldersAsync([], days));
+        Assert.Empty(_bin.Moved);
+    }
 }

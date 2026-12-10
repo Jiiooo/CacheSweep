@@ -88,7 +88,7 @@ public sealed partial class ProjectsViewModel : ObservableObject
         SearchCommand.NotifyCanExecuteChanged();
     }
 
-    private bool TryDays(out int days) => int.TryParse(MinAgeDays, out days) && days is >= 0 and <= 36500;
+    private bool TryDays(out int days) => int.TryParse(MinAgeDays, out days) && days is >= ProjectFinder.MinimumAgeDays and <= 36500;
 
     private bool CanSearch() => !IsMoving && Roots.Count > 0 && TryDays(out _);
 

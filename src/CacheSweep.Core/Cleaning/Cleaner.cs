@@ -78,8 +78,11 @@ public sealed class Cleaner(
         IReadOnlyList<BuildFolder> folders,
         int minAgeDays,
         IProgress<CleanProgress>? progress = null,
-        CancellationToken cancellationToken = default) =>
-        Task.Run(() => RecycleBuildFolders(folders, minAgeDays, progress, cancellationToken), CancellationToken.None);
+        CancellationToken cancellationToken = default)
+    {
+        ProjectFinder.ValidateMinAgeDays(minAgeDays);
+        return Task.Run(() => RecycleBuildFolders(folders, minAgeDays, progress, cancellationToken), CancellationToken.None);
+    }
 
     private CleanReport RecycleBuildFolders(
         IReadOnlyList<BuildFolder> folders,
