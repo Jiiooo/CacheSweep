@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # The template ignores "*.app" (macOS bundles), which also matches this project folder.
 !src/CacheSweep.App/
+
+# The template ignores publish profiles; this one holds no secrets and is part of the build.
+!src/CacheSweep.App/Properties/PublishProfiles/win-x64.pubxml
