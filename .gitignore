@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# The template ignores "*.app" (macOS bundles), which also matches this project folder.
+!src/CacheSweep.App/

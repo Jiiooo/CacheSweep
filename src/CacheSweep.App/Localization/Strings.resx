@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>CacheSweep</value></data>
+  <data name="Disk" xml:space="preserve"><value>Disk {0}</value></data>
+  <data name="DiskUsage" xml:space="preserve"><value>{0} / {1} terpakai ({2} kosong)</value></data>
+  <data name="Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="SelectedTotal" xml:space="preserve"><value>Bisa dibersihkan: {0} terpilih</value></data>
+  <data name="Ready" xml:space="preserve"><value>Tekan Scan untuk mencari cache dan file sampah. Scan tidak mengubah apa pun.</value></data>
+  <data name="Scanning" xml:space="preserve"><value>Memindai {0} ({1} dari {2})…</value></data>
+  <data name="ScanDone" xml:space="preserve"><value>Scan selesai: {0} termasuk kategori yang bisa dibersihkan.</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Scan dibatalkan. Hasil yang ditampilkan belum lengkap.</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Scan gagal: {0}</value></data>
+  <data name="RulesWarning" xml:space="preserve"><value>Peringatan aturan: {0}</value></data>
+  <data name="GroupReview" xml:space="preserve"><value>Tinjau manual</value></data>
+  <data name="GroupInfo" xml:space="preserve"><value>Informasi</value></data>
+  <data name="SafetySafe" xml:space="preserve"><value>Aman dihapus</value></data>
+  <data name="SafetyCaution" xml:space="preserve"><value>Hati-hati</value></data>
+  <data name="SafetyReviewOnly" xml:space="preserve"><value>Tinjau manual, tidak pernah dihapus aplikasi</value></data>
+  <data name="SafetyInfo" xml:space="preserve"><value>Hanya informasi</value></data>
+  <data name="Description" xml:space="preserve"><value>Isinya</value></data>
+  <data name="Consequence" xml:space="preserve"><value>Akibat dan saran</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} file</value></data>
+  <data name="Skipped" xml:space="preserve"><value>{0} lokasi tidak bisa dibaca dan dilewati</value></data>
+  <data name="NeedsAdmin" xml:space="preserve"><value>Perlu hak Administrator. Tanpa itu ukurannya bisa lebih kecil dari sebenarnya.</value></data>
+  <data name="Paths" xml:space="preserve"><value>Lokasi</value></data>
+  <data name="LargestFiles" xml:space="preserve"><value>File terbesar</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Buka folder</value></data>
+  <data name="Clean" xml:space="preserve"><value>Bersihkan</value></data>
+  <data name="CleanLater" xml:space="preserve"><value>Pembersihan belum tersedia di versi ini.</value></data>
+  <data name="SelectItem" xml:space="preserve"><value>Pilih salah satu item untuk melihat detailnya.</value></data>
+</root>
