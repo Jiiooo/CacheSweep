@@ -56,11 +56,12 @@ Semua lokasi yang dideteksi didefinisikan di `rules.json`, bukan di kode. Penggu
   "action": "Delete",
   "requiresAdmin": false,
   "minAgeDays": 0,
-  "description": "Paket npm yang sudah pernah diunduh.",
-  "consequence": "npm install berikutnya mengunduh ulang paketnya."
+  "description": { "en": "npm packages that were downloaded before.", "id": "Paket npm yang sudah pernah diunduh." },
+  "consequence": { "en": "The next npm install downloads the packages again.", "id": "npm install berikutnya mengunduh ulang paketnya." }
 }
 ```
 
+- `category`, `name`, `description`, `consequence`: objek per bahasa (`en`, `id`) atau string biasa. String biasa dipakai untuk kedua bahasa, jadi `rules.user.json` format lama tetap bisa dimuat. Bahasa yang tidak ada diganti dengan bahasa yang lain (Inggris lebih dulu). Semua aturan bawaan wajib punya keduanya.
 - `paths`: boleh memakai variabel lingkungan (`%TEMP%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%USERPROFILE%`, `%WINDIR%`, `%PROGRAMDATA%`, `%SystemDrive%`) dan wildcard satu tingkat folder (`*`), misalnya `...\User Data\*\Cache`.
 - `safety`: `Safe` (🟢), `Caution` (🟡), `ReviewOnly` (🔴, tidak pernah dihapus aplikasi), `Info` (ℹ️, hanya ditampilkan).
 - `action`: `Delete` (hapus isi folder, folder itu sendiri tetap ada), `RecycleBin` (pindahkan ke Recycle Bin), `EmptyRecycleBin`, `None`.
@@ -170,7 +171,7 @@ Keputusan desain (tabel di atas ada di kode, `Projects/ProjectLayout.cs`, bukan 
 Satu jendela utama dengan dua tab, **Cache** (gambar di bawah) dan **Proyek lama**. Ukuran disk tampil di atas kedua tab.
 
 ```text
-┌ CacheSweep ─────────────────────────────────────── [☀/☾] ┐
+┌ CacheSweep ────────────────────────────── [EN] [☀/☾] ┐
 │ Disk C:  ████████████░░░░  178 GB / 237 GB          │
 │ [ Scan ]   Bisa dibersihkan: 12,4 GB terpilih       │
 ├─────────────────────────────────────────────────────┤
@@ -192,8 +193,11 @@ Satu jendela utama dengan dua tab, **Cache** (gambar di bawah) dan **Proyek lama
 - Progress bar saat scan dan saat membersihkan, dengan tombol Batal.
 - Setelah selesai, tampilkan ringkasan: "12,4 GB dibersihkan, 23 file dilewati" dan ruang kosong sebelum dan sesudahnya.
 - Tema terang dan gelap mengikuti setting Windows, dengan tombol untuk mengganti. Pilihan lewat tombol berlaku sampai aplikasi ditutup. Warnanya ada di `Themes/Light.xaml` dan `Themes/Dark.xaml` (template kontrol sendiri karena .NET 8 belum punya tema Fluent). Dialog konfirmasi bawaan Windows tetap terang.
-- Bahasa UI: **Indonesia**, dengan teks dikumpulkan di satu file resource (`Strings.resx`) supaya bahasa Inggris bisa ditambah nanti.
-- Ukuran ditampilkan dengan satuan desimal yang konsisten (KB, MB, GB, satu angka di belakang koma).
+- Bahasa UI: **Indonesia dan Inggris**. `Strings.resx` adalah bahasa netral (Indonesia, teks aslinya) dan `Strings.en.resx` bahasa Inggris. Keduanya harus punya key dan placeholder yang sama (dijaga tes).
+- Bahasa awal: pilihan tersimpan, kalau tidak ada maka Indonesia jika bahasa tampilan Windows `id`, selain itu Inggris. Tombol **EN / ID** di dekat tombol tema menggantinya seketika (tanpa restart, hasil scan tetap ada) dan menyimpannya di `%LOCALAPPDATA%\CacheSweep\settings.json`.
+- Angka, ukuran, dan tanggal mengikuti bahasa yang dipilih (`12,4 GB` atau `12.4 GB`). Tombol Yes/No di dialog bawaan Windows mengikuti bahasa Windows.
+- Log pembersihan selalu berbahasa Inggris.
+- Ukuran ditampilkan dengan satuan desimal yang konsisten (KB, MB, GB, satu angka desimal).
 
 ## 8. Tahapan dan kriteria selesai
 
@@ -217,7 +221,7 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Pilih folder akar, deteksi folder build sesuai tabel di bagian 4, ambang hari bisa diatur, aksi ke Recycle Bin.
 
 **Tahap 4: Rilis dan portofolio**
-- Ikon aplikasi, `dotnet publish` single-file, uji `CacheSweep.exe` di luar Visual Studio.
+- Ikon aplikasi (digambar oleh `build/make-icon.ps1`, versi lebih sederhana untuk ukuran kecil, `docs/icon.png` 256 px), `dotnet publish` single-file, uji `CacheSweep.exe` di luar Visual Studio.
 - README bahasa Inggris: deskripsi, screenshot terang dan gelap, GIF demo, cara build, daftar yang dideteksi, catatan keamanan.
 - GitHub Release dengan `CacheSweep.exe`.
 

@@ -1,8 +1,10 @@
+<img src="docs/icon.png" alt="CacheSweep icon" width="96">
+
 # CacheSweep
 
 A Windows desktop app that finds and cleans caches and junk files, including the developer caches that Windows Disk Cleanup leaves alone. Every item is explained in plain language: what it holds and what happens if you delete it.
 
-The user interface is in Indonesian. Built with C#, .NET 8 and WPF.
+The user interface is available in **English and Indonesian**. Built with C#, .NET 8 and WPF.
 
 ![CacheSweep scanning and showing results](docs/screenshots/demo.gif)
 
@@ -22,6 +24,7 @@ Get `CacheSweep.exe` from the [Releases](https://github.com/Jiiooo/CacheSweep/re
 - **Old projects** tab: finds regenerable build folders in projects you have not touched for a while and moves them to the Recycle Bin.
 - Items that need Administrator rights are marked with a shield, with a button to restart the app elevated.
 - Light and dark theme that follows Windows, with a toggle.
+- English and Indonesian. It starts in Indonesian when the Windows display language is Indonesian and in English otherwise. The **EN / ID** button next to the theme button switches instantly and is remembered in `%LOCALAPPDATA%\CacheSweep\settings.json`. Numbers and sizes follow the language (`12.4 GB` or `12,4 GB`). The Yes/No buttons of the Windows confirmation dialog stay in the Windows language.
 - Rules are plain JSON, and you can add your own.
 
 ## What it detects
@@ -122,7 +125,7 @@ To produce the single-file executable in `publish\CacheSweep.exe`:
 powershell -ExecutionPolicy Bypass -File build/publish.ps1
 ```
 
-`build/make-icon.ps1` regenerates the application icon.
+`build/make-icon.ps1` regenerates the application icon and `docs/icon.png`.
 
 ### Layout
 
@@ -153,6 +156,14 @@ Put a file named `rules.user.json` next to `CacheSweep.exe`. It is a JSON array.
   }
 ]
 ```
+
+`category`, `name`, `description` and `consequence` take either a plain string, used for both languages, or one text per language:
+
+```json
+"name": { "en": "My tool cache", "id": "Cache alat saya" }
+```
+
+If a language is missing, the other one is shown.
 
 | Field | Meaning |
 |---|---|
