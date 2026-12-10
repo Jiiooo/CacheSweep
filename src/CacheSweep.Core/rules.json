@@ -1,0 +1,418 @@
+[
+  {
+    "id": "user-temp",
+    "category": "Sistem",
+    "name": "File sementara pengguna",
+    "paths": [
+      "%TEMP%"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 1,
+    "description": "File sementara yang dibuat aplikasi. Hanya yang berumur lebih dari 1 hari yang dihitung.",
+    "consequence": "Aman. Aplikasi membuatnya lagi kalau perlu."
+  },
+  {
+    "id": "chrome-cache",
+    "category": "Browser",
+    "name": "Cache Google Chrome",
+    "paths": [
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache",
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache",
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Salinan gambar, skrip, dan halaman web. Cookie, kata sandi, dan riwayat tidak disentuh.",
+    "consequence": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+  },
+  {
+    "id": "edge-cache",
+    "category": "Browser",
+    "name": "Cache Microsoft Edge",
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache",
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache",
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Salinan gambar, skrip, dan halaman web. Cookie, kata sandi, dan riwayat tidak disentuh.",
+    "consequence": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+  },
+  {
+    "id": "firefox-cache",
+    "category": "Browser",
+    "name": "Cache Mozilla Firefox",
+    "paths": [
+      "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Salinan isi halaman web yang disimpan Firefox.",
+    "consequence": "Halaman web dimuat sedikit lebih lama pada kunjungan pertama."
+  },
+  {
+    "id": "discord-cache",
+    "category": "Aplikasi",
+    "name": "Cache Discord",
+    "paths": [
+      "%APPDATA%\\discord\\Cache",
+      "%APPDATA%\\discord\\Code Cache",
+      "%APPDATA%\\discord\\GPUCache"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Gambar dan skrip yang disimpan Discord.",
+    "consequence": "Discord mengunduh ulang gambar saat dibuka."
+  },
+  {
+    "id": "vscode-cache",
+    "category": "Developer",
+    "name": "Cache Visual Studio Code",
+    "paths": [
+      "%APPDATA%\\Code\\Cache",
+      "%APPDATA%\\Code\\CachedData",
+      "%APPDATA%\\Code\\CachedExtensionVSIXs",
+      "%APPDATA%\\Code\\Code Cache",
+      "%APPDATA%\\Code\\GPUCache"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Cache internal dan paket ekstensi VS Code yang sudah dipasang. Pengaturan dan proyek tidak disentuh.",
+    "consequence": "VS Code terbuka sedikit lebih lama satu kali."
+  },
+  {
+    "id": "crash-dumps",
+    "category": "Sistem",
+    "name": "Dump aplikasi yang crash",
+    "paths": [
+      "%LOCALAPPDATA%\\CrashDumps"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Rekaman memori dari aplikasi yang pernah crash.",
+    "consequence": "Rekaman itu tidak bisa lagi dipakai untuk menyelidiki crash lama."
+  },
+  {
+    "id": "wer-user",
+    "category": "Sistem",
+    "name": "Laporan error Windows (pengguna)",
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportQueue"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Laporan error yang disimpan untuk akun Anda.",
+    "consequence": "Riwayat laporan error lama hilang."
+  },
+  {
+    "id": "thumbcache",
+    "category": "Sistem",
+    "name": "Cache thumbnail Explorer",
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer\\thumbcache_*.db"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Gambar kecil pratinjau file di Explorer. Sebagian biasanya sedang dipakai dan akan dilewati.",
+    "consequence": "Thumbnail dibuat ulang saat folder dibuka."
+  },
+  {
+    "id": "windows-temp",
+    "category": "Sistem",
+    "name": "File sementara Windows",
+    "paths": [
+      "%WINDIR%\\Temp"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": true,
+    "minAgeDays": 1,
+    "description": "File sementara milik Windows dan installer. Hanya yang berumur lebih dari 1 hari.",
+    "consequence": "Umumnya aman. Installer yang tertunda bisa perlu dijalankan ulang."
+  },
+  {
+    "id": "wu-download",
+    "category": "Sistem",
+    "name": "Unduhan Windows Update",
+    "paths": [
+      "%WINDIR%\\SoftwareDistribution\\Download"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": true,
+    "minAgeDays": 0,
+    "description": "Berkas pembaruan yang sudah diunduh.",
+    "consequence": "Pembaruan yang belum terpasang diunduh ulang."
+  },
+  {
+    "id": "delivery-opt",
+    "category": "Sistem",
+    "name": "Cache Delivery Optimization",
+    "paths": [
+      "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": true,
+    "minAgeDays": 0,
+    "description": "Potongan pembaruan yang dibagikan antar perangkat.",
+    "consequence": "Pembaruan diunduh ulang kalau diperlukan."
+  },
+  {
+    "id": "wer-system",
+    "category": "Sistem",
+    "name": "Laporan error Windows (sistem)",
+    "paths": [
+      "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
+      "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": true,
+    "minAgeDays": 0,
+    "description": "Laporan error tingkat sistem.",
+    "consequence": "Riwayat laporan error lama hilang."
+  },
+  {
+    "id": "recycle-bin",
+    "category": "Sistem",
+    "name": "Recycle Bin",
+    "paths": [],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "EmptyRecycleBin",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "File yang sudah Anda hapus tetapi belum dibuang permanen, di semua drive.",
+    "consequence": "File di Recycle Bin hilang selamanya."
+  },
+  {
+    "id": "npm-cache",
+    "category": "Developer",
+    "name": "Cache npm",
+    "paths": [
+      "%LOCALAPPDATA%\\npm-cache"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Paket npm yang sudah pernah diunduh.",
+    "consequence": "npm install berikutnya mengunduh ulang paketnya."
+  },
+  {
+    "id": "yarn-cache",
+    "category": "Developer",
+    "name": "Cache Yarn",
+    "paths": [
+      "%LOCALAPPDATA%\\Yarn\\Cache"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Paket Yarn yang sudah pernah diunduh.",
+    "consequence": "yarn install berikutnya mengunduh ulang paketnya."
+  },
+  {
+    "id": "pip-cache",
+    "category": "Developer",
+    "name": "Cache pip",
+    "paths": [
+      "%LOCALAPPDATA%\\pip\\Cache"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Paket Python yang sudah pernah diunduh.",
+    "consequence": "pip install berikutnya mengunduh ulang paketnya."
+  },
+  {
+    "id": "nuget-cache",
+    "category": "Developer",
+    "name": "Paket NuGet",
+    "paths": [
+      "%USERPROFILE%\\.nuget\\packages"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Paket .NET yang dipakai proyek Anda.",
+    "consequence": "Restore berikutnya lebih lama dan perlu internet."
+  },
+  {
+    "id": "gradle-cache",
+    "category": "Developer",
+    "name": "Cache Gradle",
+    "paths": [
+      "%USERPROFILE%\\.gradle\\caches"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Dependensi dan hasil build Gradle.",
+    "consequence": "Build Android berikutnya jauh lebih lama."
+  },
+  {
+    "id": "gradle-dists",
+    "category": "Developer",
+    "name": "Distribusi Gradle lama",
+    "paths": [
+      "%USERPROFILE%\\.gradle\\wrapper\\dists\\*"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "keepNewest": 1,
+    "description": "Versi Gradle lama yang diunduh wrapper. Versi terbaru disimpan.",
+    "consequence": "Proyek yang masih memakai versi lama mengunduhnya lagi."
+  },
+  {
+    "id": "android-avd",
+    "category": "Developer",
+    "name": "Emulator Android",
+    "paths": [
+      "%USERPROFILE%\\.android\\avd\\*"
+    ],
+    "pattern": "*",
+    "safety": "ReviewOnly",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Data perangkat virtual Android.",
+    "consequence": "Gunakan \"Wipe Data\" lewat Device Manager di Android Studio."
+  },
+  {
+    "id": "android-images",
+    "category": "Developer",
+    "name": "System image Android",
+    "paths": [
+      "%LOCALAPPDATA%\\Android\\Sdk\\system-images\\*\\*\\*"
+    ],
+    "pattern": "*",
+    "safety": "ReviewOnly",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Image sistem untuk emulator.",
+    "consequence": "Hapus lewat SDK Manager di Android Studio."
+  },
+  {
+    "id": "pub-cache",
+    "category": "Developer",
+    "name": "Cache Flutter/Dart",
+    "paths": [
+      "%LOCALAPPDATA%\\Pub\\Cache"
+    ],
+    "pattern": "*",
+    "safety": "ReviewOnly",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Paket Dart yang diunduh pub.",
+    "consequence": "Bisa diatur lewat perintah dart pub cache."
+  },
+  {
+    "id": "windows-old",
+    "category": "Sistem",
+    "name": "Instalasi Windows lama",
+    "paths": [
+      "%SystemDrive%\\Windows.old"
+    ],
+    "pattern": "*",
+    "safety": "ReviewOnly",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Sisa Windows sebelum upgrade.",
+    "consequence": "Hapus lewat Settings > System > Storage > Temporary files."
+  },
+  {
+    "id": "downloads",
+    "category": "File pribadi",
+    "name": "Folder Downloads",
+    "paths": [
+      "%USERPROFILE%\\Downloads"
+    ],
+    "pattern": "*",
+    "safety": "ReviewOnly",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "File yang Anda unduh. Sepuluh file terbesar ditampilkan.",
+    "consequence": "Tinjau sendiri. CacheSweep tidak pernah menghapusnya."
+  },
+  {
+    "id": "hiberfil",
+    "category": "Sistem",
+    "name": "File hibernasi (hiberfil.sys)",
+    "paths": [
+      "%SystemDrive%\\hiberfil.sys"
+    ],
+    "pattern": "*",
+    "safety": "Info",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Dipakai Windows untuk hibernasi dan Fast Startup.",
+    "consequence": "Bisa dimatikan dengan powercfg /h off (sebagai Administrator). CacheSweep tidak menjalankannya."
+  },
+  {
+    "id": "pagefile",
+    "category": "Sistem",
+    "name": "Memori virtual (pagefile.sys)",
+    "paths": [
+      "%SystemDrive%\\pagefile.sys"
+    ],
+    "pattern": "*",
+    "safety": "Info",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": "Memori tambahan milik Windows.",
+    "consequence": "Jangan disentuh."
+  }
+]

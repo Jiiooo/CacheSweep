@@ -64,6 +64,9 @@ Semua lokasi yang dideteksi didefinisikan di `rules.json`, bukan di kode. Penggu
 - `paths`: boleh memakai variabel lingkungan (`%TEMP%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%USERPROFILE%`, `%WINDIR%`, `%PROGRAMDATA%`, `%SystemDrive%`) dan wildcard satu tingkat folder (`*`), misalnya `...\User Data\*\Cache`.
 - `safety`: `Safe` (🟢), `Caution` (🟡), `ReviewOnly` (🔴, tidak pernah dihapus aplikasi), `Info` (ℹ️, hanya ditampilkan).
 - `action`: `Delete` (hapus isi folder, folder itu sendiri tetap ada), `RecycleBin` (pindahkan ke Recycle Bin), `EmptyRecycleBin`, `None`.
+- `keepNewest`: dari path yang cocok, sisakan N versi terbaru (dibandingkan dari nomor versi di nama folder). Folder tanpa nomor versi tidak pernah disentuh.
+- `pattern`: menyaring nama file di dalam folder target.
+- Aturan `ReviewOnly` dan `Info` selalu dipaksa ber-`action: None` oleh pemuat, termasuk dari `rules.user.json`.
 - `minAgeDays`: hanya file yang `LastWriteTime`-nya lebih lama dari N hari.
 
 ## 4. Daftar aturan bawaan
@@ -73,13 +76,13 @@ Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimas
 ### 🟢 Safe
 | id | Lokasi | Catatan |
 |---|---|---|
-| user-temp | `%TEMP%\*` | `minAgeDays: 1` |
+| user-temp | `%TEMP%` | `minAgeDays: 1` |
 | chrome-cache | `%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache`, `...\*\Code Cache`, `...\*\GPUCache` | Hanya folder cache. **Jangan** sentuh Cookies, Login Data, History, dll. |
 | edge-cache | Sama, di bawah `%LOCALAPPDATA%\Microsoft\Edge\User Data\*\` | Sama seperti Chrome |
 | firefox-cache | `%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2` | |
 | discord-cache | `%APPDATA%\discord\Cache`, `Code Cache`, `GPUCache` | |
 | vscode-cache | `%APPDATA%\Code\Cache`, `CachedData`, `CachedExtensionVSIXs`, `Code Cache`, `GPUCache` | |
-| spotify-cache | `%LOCALAPPDATA%\Spotify\Data` *(cek)* | |
+| spotify-cache | `%LOCALAPPDATA%\Spotify\Data` *(cek)* | **Belum dimasukkan:** path tidak ada di mesin pengembangan (Spotify tidak terpasang). |
 | crash-dumps | `%LOCALAPPDATA%\CrashDumps` | |
 | wer-user | `%LOCALAPPDATA%\Microsoft\Windows\WER\ReportArchive`, `ReportQueue` | |
 | thumbcache | `%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db` | Biasanya terkunci Explorer, jadi dilewati. Itu normal. |
@@ -87,7 +90,7 @@ Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimas
 ### 🟡 Caution
 | id | Lokasi | Admin | Catatan |
 |---|---|---|---|
-| windows-temp | `%WINDIR%\Temp\*` | ya | `minAgeDays: 1` |
+| windows-temp | `%WINDIR%\Temp` | ya | `minAgeDays: 1` |
 | wu-download | `%WINDIR%\SoftwareDistribution\Download` | ya | Jangan menghentikan service Windows Update di v1. File terkunci dilewati. |
 | delivery-opt | `%WINDIR%\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache` | ya | |
 | wer-system | `%PROGRAMDATA%\Microsoft\Windows\WER\ReportArchive`, `ReportQueue` | ya | |
@@ -97,7 +100,7 @@ Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimas
 | pip-cache | `%LOCALAPPDATA%\pip\Cache` | tidak | |
 | nuget-cache | `%USERPROFILE%\.nuget\packages` | tidak | Restore berikutnya lebih lama |
 | gradle-cache | `%USERPROFILE%\.gradle\caches` | tidak | Build Android berikutnya jauh lebih lama |
-| gradle-dists | `%USERPROFILE%\.gradle\wrapper\dists\*` | tidak | **Simpan versi terbaru**, hapus sisanya |
+| gradle-dists | `%USERPROFILE%\.gradle\wrapper\dists\*` | tidak | **Simpan versi terbaru**, hapus sisanya (`keepNewest: 1`) |
 
 ### 🔴 ReviewOnly (hanya dilaporkan, tombol "Buka folder")
 | id | Lokasi | Catatan |

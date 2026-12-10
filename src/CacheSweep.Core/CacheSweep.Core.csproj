@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="rules.json" LogicalName="CacheSweep.Core.rules.json" />
+  </ItemGroup>
+
 </Project>
