@@ -1,0 +1,171 @@
+# CacheSweep
+
+A Windows desktop app that finds and cleans caches and junk files, including the developer caches that Windows Disk Cleanup leaves alone. Every item is explained in plain language: what it holds and what happens if you delete it.
+
+The user interface is in Indonesian. Built with C#, .NET 8 and WPF.
+
+![CacheSweep scanning and showing results](docs/screenshots/demo.gif)
+
+| Light | Dark |
+|---|---|
+| ![Light theme](docs/screenshots/light.png) | ![Dark theme](docs/screenshots/dark.png) |
+
+## Download
+
+Get `CacheSweep.exe` from the [Releases](https://github.com/Jiiooo/CacheSweep/releases) page. It is a single self-contained file for 64-bit Windows 10 and 11, with nothing to install. The executable is not code-signed, so Windows SmartScreen may warn you the first time you run it.
+
+## Features
+
+- **Scan** is read-only and cancellable, and shows the size and file count of every location it finds.
+- Results are grouped by category, sorted by size, and rated by safety level.
+- **Clean** removes only what you ticked, after a confirmation that states the total size. A summary then shows what was freed, what was skipped, and the free space before and after.
+- **Old projects** tab: finds regenerable build folders in projects you have not touched for a while and moves them to the Recycle Bin.
+- Items that need Administrator rights are marked with a shield, with a button to restart the app elevated.
+- Light and dark theme that follows Windows, with a toggle.
+- Rules are plain JSON, and you can add your own.
+
+## What it detects
+
+Locations that do not exist on your machine are simply not listed.
+
+### Safe (ticked by default)
+
+| Item | Location |
+|---|---|
+| User temporary files (older than 1 day) | `%TEMP%` |
+| Google Chrome cache | `Cache`, `Code Cache`, `GPUCache` of each profile |
+| Microsoft Edge cache | `Cache`, `Code Cache`, `GPUCache` of each profile |
+| Mozilla Firefox cache | `cache2` of each profile |
+| Discord cache | `%APPDATA%\discord` cache folders |
+| Visual Studio Code cache | `%APPDATA%\Code` cache folders |
+| Application crash dumps | `%LOCALAPPDATA%\CrashDumps` |
+| Windows error reports (user) | `%LOCALAPPDATA%\Microsoft\Windows\WER` |
+| Explorer thumbnail cache | `thumbcache_*.db` (usually in use, so skipped) |
+
+### Caution (not ticked by default)
+
+| Item | Location | Admin |
+|---|---|---|
+| Windows temporary files (older than 1 day) | `%WINDIR%\Temp` | yes |
+| Windows Update downloads | `%WINDIR%\SoftwareDistribution\Download` | yes |
+| Delivery Optimization cache | `%WINDIR%\ServiceProfiles\NetworkService\...` | yes |
+| Windows error reports (system) | `%PROGRAMDATA%\Microsoft\Windows\WER` | yes |
+| Recycle Bin (all drives) | | no |
+| npm cache | `%LOCALAPPDATA%\npm-cache` | no |
+| Yarn cache | `%LOCALAPPDATA%\Yarn\Cache` | no |
+| pip cache | `%LOCALAPPDATA%\pip\Cache` | no |
+| NuGet packages | `%USERPROFILE%\.nuget\packages` | no |
+| Gradle cache | `%USERPROFILE%\.gradle\caches` | no |
+| Old Gradle distributions (newest version is kept) | `%USERPROFILE%\.gradle\wrapper\dists` | no |
+
+### Review only (reported, never deleted)
+
+Android emulators, Android system images, Flutter/Dart pub cache, `Windows.old`, and your Downloads folder (with its ten largest files).
+
+### Info (shown for reference)
+
+`hiberfil.sys` and `pagefile.sys`.
+
+### Old project build folders
+
+You choose one or more root folders. A folder is offered only if its marker file sits next to it and the project has not changed for more than 30 days (adjustable, at least 1).
+
+| Folder | Marker next to it |
+|---|---|
+| `node_modules` | `package.json` |
+| `bin`, `obj` | `*.csproj`, `*.vbproj`, `*.fsproj` |
+| `build`, `.dart_tool` | `pubspec.yaml` |
+| `build`, `.gradle` | `build.gradle`, `build.gradle.kts`, `settings.gradle*` |
+| `dist`, `.next`, `.astro` | `package.json` |
+| `__pycache__`, `.venv` | `*.py`, `requirements.txt`, `pyproject.toml` |
+
+## Safety levels
+
+| Level | Meaning |
+|---|---|
+| 🟢 `Safe` | Recreated automatically. Ticked by default. |
+| 🟡 `Caution` | Safe to remove, but something has to be downloaded or rebuilt, or is gone for good (Recycle Bin, old reports). You decide. |
+| 🔴 `ReviewOnly` | Reported with an "open folder" button. The app has no way to delete it. |
+| ℹ️ `Info` | Shown only. |
+
+## Safety notes
+
+- Scanning never changes anything. Deleting requires ticking items, pressing **Clean** and confirming.
+- Junctions, symlinks and other reparse points are never followed.
+- A hard-coded deny list is checked before every deletion: drive roots, the Windows and System32 folders, Program Files, the user profile folder itself, Documents, Desktop, Pictures, Videos, Music, OneDrive, and anything inside `.git`. Custom rules cannot bypass it.
+- Files that are locked, read-only or access-denied are skipped and counted. No process or service is stopped.
+- The app runs as a normal user and never asks for or stores a password.
+- Old project folders go to the Recycle Bin, and nothing is ticked for you. Folders that contain links or `.git`, have paths too long for the Recycle Bin, or cannot be fully read are left alone.
+- Every cleanup is logged to `%LOCALAPPDATA%\CacheSweep\logs\`.
+
+Cleaning with the `Delete` action is permanent. Read the item's description before you confirm.
+
+## Build, test, publish
+
+You need Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`winget install Microsoft.DotNet.SDK.8`).
+
+```powershell
+dotnet build
+```
+
+```powershell
+dotnet test
+```
+
+```powershell
+dotnet run --project src/CacheSweep.App
+```
+
+To produce the single-file executable in `publish\CacheSweep.exe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build/publish.ps1
+```
+
+`build/make-icon.ps1` regenerates the application icon.
+
+### Layout
+
+| Path | Content |
+|---|---|
+| `src/CacheSweep.Core` | Rules, scanner, cleaner and safety guard, without any UI dependency |
+| `src/CacheSweep.App` | WPF interface (MVVM) |
+| `tests/CacheSweep.Core.Tests` | xUnit tests that run in temporary sandbox folders |
+
+## Adding your own rules
+
+Put a file named `rules.user.json` next to `CacheSweep.exe`. It is a JSON array. A rule with a new `id` is added, and a rule with the `id` of a built-in one replaces that rule entirely. The built-in list is in [rules.json](src/CacheSweep.Core/rules.json). Restart the app after editing.
+
+```json
+[
+  {
+    "id": "my-tool-cache",
+    "category": "Developer",
+    "name": "My tool cache",
+    "paths": ["%LOCALAPPDATA%\\MyTool\\Cache"],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 7,
+    "description": "Files downloaded by My tool.",
+    "consequence": "My tool downloads them again."
+  }
+]
+```
+
+| Field | Meaning |
+|---|---|
+| `paths` | Absolute paths. Environment variables are allowed, and `*` matches within one folder level. |
+| `pattern` | Filter for file names inside the target folder. |
+| `safety` | `Safe`, `Caution`, `ReviewOnly` (the default) or `Info`. |
+| `action` | `Delete` (empties the folder, keeps the folder), `RecycleBin`, `EmptyRecycleBin` or `None` (the default). `ReviewOnly` and `Info` are always `None`. |
+| `requiresAdmin` | Disables the item unless the app is elevated. |
+| `minAgeDays` | Only files last modified more than this many days ago. |
+| `keepNewest` | Keeps the newest N versions among the matched paths, judged by the version number in the folder name. |
+
+If the file cannot be parsed, the app shows a warning and uses the built-in rules only.
+
+## License
+
+[MIT](LICENSE)
