@@ -16,6 +16,7 @@ Pemilik: Januar Rio Grace Sitorus (GitHub `Jiiooo`). Proyek ini juga akan masuk 
 | Runtime | .NET 8 (LTS) |
 | UI | WPF, pola MVVM dengan `CommunityToolkit.Mvvm` |
 | Tes | xUnit |
+| AI lokal (opsional) | `LLamaSharp` + `LLamaSharp.Backend.Cpu` 0.30.0, lihat bagian 8 Tahap 6 |
 | Distribusi | `dotnet publish` single-file, self-contained, `win-x64` → satu `CacheSweep.exe` |
 
 Jangan menambah library lain tanpa alasan yang jelas. Kalau perlu, tulis alasannya di commit message.
@@ -32,11 +33,13 @@ CacheSweep/
       Cleaning/         Cleaner, laporan hasil pembersihan
       Exploring/        penjelajah folder terbesar (hanya baca)
       Knowledge/        pemuat knowledge.json
+      Ai/               model terpin, unduhan, prompt, IFolderExplainer
       Platform/         P/Invoke (Recycle Bin, cek Admin), path expander
       rules.json        daftar aturan bawaan (EmbeddedResource)
       knowledge.json    penjelasan folder terkenal (EmbeddedResource)
     CacheSweep.App/           WPF, target net8.0-windows
       Views/ ViewModels/ Converters/ Assets/
+      Ai/               inferensi llama.cpp (LLamaSharp)
       app.manifest      requestedExecutionLevel = asInvoker
   tests/
     CacheSweep.Core.Tests/    xUnit, memakai folder sementara sebagai sandbox
@@ -242,13 +245,28 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Basis pengetahuan `knowledge.json` (ditulis sendiri, bukan disalin dari proyek GPL seperti BleachBit): `paths` (sintaks sama dengan aturan), `owner`, `safeToDelete` (`Yes`, `Careful`, `No`), `description` EN/ID. Cocok hanya untuk folder yang persis sama. Isinya cuma penjelasan dan tidak pernah memicu penghapusan.
 - Aturan tambahan (path diperiksa di mesin pengembangan): Visual Studio dan Steam, lihat bagian 4. **Belum dimasukkan** karena path-nya tidak ada di mesin: Docker/WSL (`.vhdx`) dan cache JetBrains.
 
-**Rencana lanjutan (belum diputuskan, jangan dikerjakan sebelum pemilik setuju)**
+**Tahap 6 (v1.3): AI lokal tertanam** (disetujui pemilik, selesai)
+- Menjelaskan folder yang tidak dikenal basis pengetahuan lewat tombol **Jelaskan dengan AI** di tab Folder terbesar. Basis pengetahuan selalu dicek dulu; AI hanya cadangan.
+- Berjalan offline di dalam aplikasi, tanpa Ollama dan tanpa layanan berbayar.
 
-*Tahap 6 (v1.3): AI lokal tertanam*
-- Menjelaskan folder yang tidak dikenal basis pengetahuan. Basis pengetahuan selalu dicek dulu; AI hanya cadangan.
-- Berjalan offline di dalam aplikasi, tanpa Ollama, tanpa layanan berbayar. Kandidat: LLamaSharp (MIT) + model GGUF kecil berlisensi bebas (misalnya Qwen Instruct 0.5B/1.5B, Apache 2.0). Cek versi dan lisensi terbaru sebelum memilih, dan tulis alasan memakai library ini.
-- Model tidak dibundel di exe. Diunduh sekali atas persetujuan pengguna ke `%LOCALAPPDATA%\CacheSweep\models\` dan diverifikasi dengan SHA-256.
-- Jawaban AI selalu ReviewOnly, diberi label "tebakan AI", dan tidak pernah memicu penghapusan.
+| Pilihan | Nilai |
+|---|---|
+| Library | `LLamaSharp` dan `LLamaSharp.Backend.Cpu` **0.30.0** (MIT, berisi llama.cpp, MIT) |
+| Model | **Qwen3-0.6B** dari repo resmi `Qwen/Qwen3-0.6B-GGUF` |
+| Kuantisasi | Q8_0 (satu-satunya yang diterbitkan resmi) |
+| Ukuran | 639.446.688 byte (±639 MB) |
+| Lisensi | Apache 2.0 (boleh dipakai dan disebarkan bersama aplikasi MIT) |
+| URL | `https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf` |
+| SHA-256 | `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031` |
+
+- **Alasan memakai LLamaSharp:** .NET 8 tidak bisa menjalankan model bahasa sendiri, dan LLamaSharp adalah binding llama.cpp yang berjalan di dalam proses, di CPU, tanpa server atau program lain. 0.30.0 dipilih (bukan 0.27.0 yang punya target net8.0) karena membawa llama.cpp yang jauh lebih baru. Di .NET 8 yang terpakai build netstandard2.0-nya, yang tidak mencari varian CPU sendiri, jadi aplikasi memuat DLL varian yang cocok (noavx, avx, avx2, avx512) secara eksplisit.
+- **Alasan memilih model:** model resmi dari pembuatnya, multibahasa (termasuk Indonesia), dan cukup kecil untuk laptop biasa. Qwen2.5-0.5B lebih lama; Qwen2.5-1.5B hampir dua kali ukurannya; Qwen3.5-0.8B belum punya GGUF resmi dari Qwen.
+- Model tidak dibundel di exe. Diunduh sekali setelah dialog persetujuan (ukuran, sumber, lisensi) ke `%LOCALAPPDATA%\CacheSweep\models\`, lewat file `.part`, bisa dibatalkan dan dilanjutkan, lalu diverifikasi SHA-256. Tidak cocok: dihapus. Ada tombol **Hapus model**. Unduhan ini satu-satunya akses jaringan aplikasi.
+- Prompt hanya berisi path folder, maksimal 12 nama subfolder terbesar, dan ukuran. Tidak ada nama atau isi file. Profil pengguna diganti `%USERPROFILE%`, nama pengguna di tempat lain diganti `%USERNAME%`.
+- Model dimuat saat pertama dipakai, berjalan di thread latar, bisa dibatalkan, jawaban maksimal 180 token / 600 karakter, batas waktu 120 detik, dalam bahasa UI.
+- Jawaban AI selalu ReviewOnly, diberi label "Tebakan AI, bisa salah", hanya teks: tidak punya jalur hapus, tidak bisa mencentang, tidak disimpan, tidak pernah jadi aturan.
+- Perlu Microsoft Visual C++ Redistributable 2015-2022 (x64) di komputer pengguna; tanpanya hanya fitur AI yang gagal, dengan pesan yang jelas.
+- `build/publish.ps1` memeriksa bahwa library native termuat dari exe single-file (`--check-ai-runtime`). Exe naik dari 68,6 MB ke 77,0 MB.
 
 ## 9. Di luar cakupan v1
 

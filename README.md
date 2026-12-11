@@ -32,6 +32,7 @@ Windows remembers the choice, so the warning does not come back for the same fil
 - **Clean** removes only what you ticked, after a confirmation that states the total size. A summary then shows what was freed, what was skipped, and the free space before and after.
 - **Old projects** tab: finds regenerable build folders in projects you have not touched for a while and moves them to the Recycle Bin.
 - **Largest folders** tab: pick a drive or folder and see its subfolders sorted by size, with drill-down (double-click or Enter, Backspace goes up). Well-known folders show which program owns them, what they are and whether deleting them is a good idea. This tab only reads; its single action is **Open folder**.
+- Optional **local AI** for folders the knowledge base does not cover, see [Local AI](#local-ai-optional).
 - Items that need Administrator rights are marked with a shield, with a button to restart the app elevated.
 - Light and dark theme that follows Windows, with a toggle.
 - English and Indonesian. It starts in Indonesian when the Windows display language is Indonesian and in English otherwise. The **EN / ID** button next to the theme button switches instantly and is remembered in `%LOCALAPPDATA%\CacheSweep\settings.json`. Numbers and sizes follow the language (`12.4 GB` or `12,4 GB`). The Yes/No buttons of the Windows confirmation dialog stay in the Windows language.
@@ -102,6 +103,16 @@ You choose one or more root folders. A folder is offered only if its marker file
 
 The explanations in the Largest folders tab come from [knowledge.json](src/CacheSweep.Core/knowledge.json), written for this project. It is information only and never causes anything to be deleted. Sizes in that tab skip junctions and symlinks; folders that cannot be read are counted and reported, and hard-linked files (as in `WinSxS`) are counted more than once.
 
+## Local AI (optional)
+
+In the Largest folders tab, a folder that [knowledge.json](src/CacheSweep.Core/knowledge.json) does not explain has an **Explain with AI** button. A small language model on your own computer then guesses which program the folder belongs to and what it holds, in the interface language.
+
+- The answer is marked **AI guess, may be wrong**, and small models are wrong often. It is text only: it cannot tick, delete or change anything, and it is not saved.
+- The model is not part of the exe. **Download AI model** asks first, showing size and source, then fetches [Qwen3 0.6B, Q8_0](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) (about 640 MB, Apache 2.0) over HTTPS from a pinned revision into `%LOCALAPPDATA%\CacheSweep\models\`. It can be cancelled and resumed. A file that does not match the pinned SHA-256 is deleted. **Remove model** deletes it.
+- That download is the app's only use of the network. Guessing runs offline on the CPU.
+- The model sees the folder path, the names of its largest subfolders and its size. It never sees file names or contents, and your user name is replaced by `%USERPROFILE%` or `%USERNAME%`.
+- It needs the [Microsoft Visual C++ Redistributable 2015-2022 (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist), which most PCs already have. The rest of the app does not need it.
+
 ## Safety levels
 
 | Level | Meaning |
@@ -151,7 +162,7 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 
 | Path | Content |
 |---|---|
-| `src/CacheSweep.Core` | Rules, scanner, cleaner, folder explorer, knowledge base and safety guard, without any UI dependency |
+| `src/CacheSweep.Core` | Rules, scanner, cleaner, folder explorer, knowledge base, AI prompt and model download, and safety guard, without any UI dependency |
 | `src/CacheSweep.App` | WPF interface (MVVM) |
 | `tests/CacheSweep.Core.Tests` | xUnit tests that run in temporary sandbox folders |
 
@@ -200,3 +211,5 @@ If the file cannot be parsed, the app shows a warning and uses the built-in rule
 ## License
 
 [MIT](LICENSE)
+
+The AI feature uses [LLamaSharp](https://github.com/SciSharp/LLamaSharp) (MIT) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), both included in the exe. The optional model, [Qwen3](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) by the Qwen team, is licensed under Apache 2.0 and downloaded separately.
