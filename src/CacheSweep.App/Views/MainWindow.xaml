@@ -211,6 +211,8 @@
                                 </TextBlock>
                                 <TextBlock Text="{Binding SkippedText}" Foreground="Gray"
                                            Visibility="{Binding SkippedText, Converter={StaticResource NullToCollapsed}}" />
+                                <TextBlock Text="{loc:Loc InProtectedFolder}" TextWrapping="Wrap" Foreground="#B26B00"
+                                           Visibility="{Binding BlockedByGuard, Converter={StaticResource BoolToVisibility}}" />
                                 <TextBlock Text="{loc:Loc NeedsAdmin}" TextWrapping="Wrap" Foreground="#B26B00"
                                            Visibility="{Binding BlockedByAdmin, Converter={StaticResource BoolToVisibility}}" />
                                 <TextBlock Text="{loc:Loc Description}" Style="{StaticResource SectionTitle}" />
@@ -245,6 +247,9 @@
                     </Style>
                 </TabItem.Style>
                 <views:ProjectsView DataContext="{Binding Projects}" />
+            </TabItem>
+            <TabItem Header="{loc:Loc TabExplorer}">
+                <views:ExplorerView DataContext="{Binding Explorer}" />
             </TabItem>
         </TabControl>
     </DockPanel>

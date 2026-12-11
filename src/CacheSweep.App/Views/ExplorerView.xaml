@@ -1,0 +1,86 @@
+<UserControl x:Class="CacheSweep.App.Views.ExplorerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:CacheSweep.App.Converters"
+             xmlns:loc="clr-namespace:CacheSweep.App.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
+    </UserControl.Resources>
+
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc ExplorerIntro}" TextWrapping="Wrap" />
+
+        <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,0">
+            <ItemsControl ItemsSource="{Binding Drives}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding}" Padding="14,4" Margin="0,0,8,0" CommandParameter="{Binding}"
+                                Command="{Binding DataContext.ScanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="{loc:Loc ExplorerPick}" Command="{Binding PickCommand}" Padding="14,4" />
+            <Button Content="{loc:Loc Cancel}" Command="{Binding ScanCancelCommand}" Padding="14,4" Margin="8,0,0,0"
+                    Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+        </WrapPanel>
+
+        <ProgressBar DockPanel.Dock="Top" Height="4" Margin="0,8,0,0" IsIndeterminate="{Binding IsScanning}"
+                     Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,6,0,0" Foreground="Gray"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- The folder being listed -->
+        <Border DockPanel.Dock="Top" Margin="0,8,0,0" Padding="10,6" BorderThickness="1"
+                BorderBrush="{DynamicResource BorderLineBrush}"
+                Visibility="{Binding HasCurrent, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" Content="{loc:Loc ExplorerUp}" Command="{Binding UpCommand}"
+                            Padding="10,2" Margin="0,0,10,0" />
+                    <Button DockPanel.Dock="Right" Content="{loc:Loc OpenFolder}" Padding="8,2" Margin="8,0,0,0"
+                            Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Current}" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Current.SizeText}" FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Current.Path}" ToolTip="{Binding Current.Path}" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding Current.OwnerText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding Current.OwnerText, Converter={StaticResource NullToCollapsed}}" />
+                <TextBlock Text="{Binding Current.Description}" TextWrapping="Wrap" Foreground="Gray"
+                           Visibility="{Binding Current.Description, Converter={StaticResource NullToCollapsed}}" />
+                <TextBlock Text="{Binding OwnFilesText}" Foreground="Gray" />
+            </StackPanel>
+        </Border>
+
+        <ListBox x:Name="FolderList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                 Margin="0,8,0,0" HorizontalContentAlignment="Stretch" KeyDown="OnListKeyDown"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="2,3" Background="Transparent" MouseLeftButtonDown="OnRowMouseDown">
+                        <Button DockPanel.Dock="Right" Content="{loc:Loc OpenFolder}" Padding="8,0" Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Width="90" TextAlignment="Right"
+                                   VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                            <ProgressBar Height="3" Margin="0,2,0,0" Maximum="100" Value="{Binding Percent, Mode=OneWay}" />
+                            <TextBlock Text="{Binding OwnerText}" TextTrimming="CharacterEllipsis"
+                                       Visibility="{Binding OwnerText, Converter={StaticResource NullToCollapsed}}" />
+                            <TextBlock Text="{Binding Description}" Foreground="Gray" TextWrapping="Wrap"
+                                       Visibility="{Binding Description, Converter={StaticResource NullToCollapsed}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

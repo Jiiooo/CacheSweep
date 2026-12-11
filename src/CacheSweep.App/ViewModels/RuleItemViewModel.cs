@@ -11,9 +11,11 @@ public sealed partial class RuleItemViewModel : ObservableObject
 {
     private readonly RuleScanResult _result;
 
-    public RuleItemViewModel(RuleScanResult result, bool isElevated)
+    public RuleItemViewModel(RuleScanResult result, bool isElevated, PathGuard guard)
     {
         _result = result;
+        // The cleaner refuses these anyway (for example Steam under Program Files), so do not offer them.
+        BlockedByGuard = IsCleanable && result.Paths.Count > 0 && result.Paths.All(guard.IsProtected);
         BlockedByAdmin = Rule.RequiresAdmin && !isElevated;
         IsSelected = Rule.Safety == Safety.Safe && CanSelect;
     }
@@ -46,7 +48,8 @@ public sealed partial class RuleItemViewModel : ObservableObject
     public string? SkippedText => _result.SkippedCount > 0 ? Text.Format("Skipped", _result.SkippedCount) : null;
     public bool BlockedByAdmin { get; }
     public bool IsCleanable => Cleaner.CanClean(Rule);
-    public bool CanSelect => IsCleanable && !BlockedByAdmin;
+    public bool BlockedByGuard { get; }
+    public bool CanSelect => IsCleanable && !BlockedByAdmin && !BlockedByGuard;
     public bool IsReviewOnly => Rule.Safety == Safety.ReviewOnly;
     public IReadOnlyList<string> Paths => _result.Paths;
     public bool HasPaths => Paths.Count > 0;

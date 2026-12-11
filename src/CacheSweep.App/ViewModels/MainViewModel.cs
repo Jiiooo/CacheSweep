@@ -6,6 +6,7 @@ using System.Windows;
 using CacheSweep.App.Localization;
 using CacheSweep.Core;
 using CacheSweep.Core.Cleaning;
+using CacheSweep.Core.Exploring;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Projects;
 using CacheSweep.Core.Rules;
@@ -23,6 +24,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly Scanner _scanner;
     private readonly Cleaner _cleaner;
     private readonly RuleLoadResult _rules;
+    private readonly PathGuard _guard;
     private readonly List<RuleItemViewModel> _found = [];
 
     public MainViewModel()
@@ -31,7 +33,8 @@ public sealed partial class MainViewModel : ObservableObject
         var expander = new PathExpander(fileSystem);
         var recycleBin = new WindowsRecycleBin();
         _scanner = new Scanner(fileSystem, expander, recycleBin);
-        var guard = new PathGuard(ProtectedFolders.FromSystem());
+        var guard = _guard = new PathGuard(ProtectedFolders.FromSystem());
+        Explorer = new ExplorerViewModel(new FolderExplorer(fileSystem), expander);
         _cleaner = new Cleaner(fileSystem, expander, recycleBin, guard);
         Projects = new ProjectsViewModel(new ProjectFinder(fileSystem, recycleBin, guard), _cleaner);
         _rules = RuleLoader.Load(AppContext.BaseDirectory);
@@ -90,9 +93,11 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(Summary));
         Projects.Refresh();
+        Explorer.Refresh();
     }
 
     public ProjectsViewModel Projects { get; }
+    public ExplorerViewModel Explorer { get; }
     public ObservableCollection<RuleItemViewModel> Items { get; } = [];
 
     [ObservableProperty] private RuleItemViewModel? _selectedItem;
@@ -172,7 +177,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!progress.Result.Found)
             return;
 
-        var item = new RuleItemViewModel(progress.Result, Environment.IsPrivilegedProcess);
+        var item = new RuleItemViewModel(progress.Result, Environment.IsPrivilegedProcess, _guard);
         item.PropertyChanged += OnItemChanged;
         _found.Add(item);
         CanElevate |= item.BlockedByAdmin;

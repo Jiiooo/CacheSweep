@@ -89,4 +89,20 @@ Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau men
   <data name="LanguageCode" xml:space="preserve"><value>ID</value></data>
   <data name="SwitchLanguage" xml:space="preserve"><value>Switch to English</value></data>
   <data name="SettingsFailed" xml:space="preserve"><value>Pilihan bahasa tidak bisa disimpan: {0}</value></data>
+  <data name="TabExplorer" xml:space="preserve"><value>Folder terbesar</value></data>
+  <data name="ExplorerIntro" xml:space="preserve"><value>Pilih drive atau folder untuk melihat subfolder terbesar. Tab ini hanya membaca, tidak menghapus apa pun. Klik dua kali sebuah folder untuk masuk.</value></data>
+  <data name="ExplorerPick" xml:space="preserve"><value>Pilih folder...</value></data>
+  <data name="ExplorerPickTitle" xml:space="preserve"><value>Pilih folder yang diperiksa</value></data>
+  <data name="ExplorerUp" xml:space="preserve"><value>Naik</value></data>
+  <data name="ExplorerReady" xml:space="preserve"><value>Belum ada yang diperiksa.</value></data>
+  <data name="ExplorerScanning" xml:space="preserve"><value>Memeriksa... {0} folder, {1}: {2}</value></data>
+  <data name="ExplorerDone" xml:space="preserve"><value>Selesai: {0} dalam {1} file.</value></data>
+  <data name="ExplorerSkipped" xml:space="preserve"><value>{0} folder tidak bisa dibaca, jadi ukuran sebenarnya bisa lebih besar.</value></data>
+  <data name="ExplorerCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
+  <data name="ExplorerOwnFiles" xml:space="preserve"><value>File langsung di folder ini: {0}</value></data>
+  <data name="ExplorerOwner" xml:space="preserve"><value>Milik: {0}</value></data>
+  <data name="HintYes" xml:space="preserve"><value>Umumnya aman dihapus</value></data>
+  <data name="HintCareful" xml:space="preserve"><value>Hati-hati sebelum menghapus</value></data>
+  <data name="HintNo" xml:space="preserve"><value>Jangan dihapus manual</value></data>
+  <data name="InProtectedFolder" xml:space="preserve"><value>Berada di folder yang dilindungi (misalnya Program Files), jadi CacheSweep tidak menghapusnya.</value></data>
 </root>
