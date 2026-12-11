@@ -225,6 +225,19 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - README bahasa Inggris: deskripsi, screenshot terang dan gelap, GIF demo, cara build, daftar yang dideteksi, catatan keamanan.
 - GitHub Release dengan `CacheSweep.exe`.
 
+**Rencana lanjutan (belum diputuskan, jangan dikerjakan sebelum pemilik setuju)**
+
+*Tahap 5 (v1.2): tanpa AI*
+- Penjelajah folder terbesar: pilih drive/folder, tampilkan subfolder terbesar. Hanya baca, aksinya "Buka folder".
+- Basis pengetahuan folder terkenal (`knowledge.json`, ditulis sendiri, bukan disalin dari proyek GPL seperti BleachBit): path pola → pemilik, penjelasan EN/ID, apakah aman dihapus.
+- Aturan tambahan setelah path-nya diperiksa di Windows: Docker/WSL (`.vhdx`, ReviewOnly), Visual Studio, JetBrains, Steam.
+
+*Tahap 6 (v1.3): AI lokal tertanam*
+- Menjelaskan folder yang tidak dikenal basis pengetahuan. Basis pengetahuan selalu dicek dulu; AI hanya cadangan.
+- Berjalan offline di dalam aplikasi, tanpa Ollama, tanpa layanan berbayar. Kandidat: LLamaSharp (MIT) + model GGUF kecil berlisensi bebas (misalnya Qwen Instruct 0.5B/1.5B, Apache 2.0). Cek versi dan lisensi terbaru sebelum memilih, dan tulis alasan memakai library ini.
+- Model tidak dibundel di exe. Diunduh sekali atas persetujuan pengguna ke `%LOCALAPPDATA%\CacheSweep\models\` dan diverifikasi dengan SHA-256.
+- Jawaban AI selalu ReviewOnly, diberi label "tebakan AI", dan tidak pernah memicu penghapusan.
+
 ## 9. Di luar cakupan v1
 
 Penjadwalan otomatis, registry cleaner, uninstall aplikasi, defrag, mengubah setting Windows (hibernasi, pagefile, service). Jangan dibuat.
