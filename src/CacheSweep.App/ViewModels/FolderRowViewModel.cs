@@ -7,7 +7,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace CacheSweep.App.ViewModels;
 
 /// <summary>One folder in the explorer, with what the knowledge base says about it.</summary>
-public sealed class FolderRowViewModel(FolderNode node, KnownFolder? known, long parentBytes) : ObservableObject
+public sealed class FolderRowViewModel(FolderNode node, KnownFolder? known, long parentBytes, AiViewModel ai)
+    : ObservableObject
 {
     public FolderNode Node => node;
     public string Name => node.Name;
@@ -15,7 +16,12 @@ public sealed class FolderRowViewModel(FolderNode node, KnownFolder? known, long
     public string SizeText => SizeFormatter.Format(node.Bytes, Text.Culture);
     public double Percent => parentBytes > 0 ? 100.0 * node.Bytes / parentBytes : 0;
 
+    public KnownFolder? Known => known;
     public bool IsKnown => known is not null;
+    public bool CanAskAi => known is null;
+
+    /// <summary>Shown apart from the knowledge base, always with a warning that it is a guess.</summary>
+    public string? AiText => known is null ? ai.GuessFor(node.Path) : null;
     public string? OwnerText => known is null
         ? null
         : $"{Text.Format("ExplorerOwner", known.Owner)} · {Text.Get("Hint" + known.SafeToDelete)}";

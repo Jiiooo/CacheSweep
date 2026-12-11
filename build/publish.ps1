@@ -19,3 +19,8 @@ finally {
 
 $exe = Get-Item (Join-Path $output 'CacheSweep.exe')
 Write-Output ('{0}  ({1:N1} MB)' -f $exe.FullName, ($exe.Length / 1MB))
+
+# The native llama.cpp libraries must also load from inside the single file.
+$check = Start-Process $exe.FullName -ArgumentList '--check-ai-runtime' -Wait -PassThru
+if ($check.ExitCode -ne 0) { throw 'The AI runtime does not load from the published exe.' }
+Write-Output 'AI runtime loads.'

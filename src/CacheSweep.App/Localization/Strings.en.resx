@@ -105,4 +105,73 @@ They can be restored from the Recycle Bin. If Windows asks whether to delete per
   <data name="HintCareful" xml:space="preserve"><value>Be careful before deleting</value></data>
   <data name="HintNo" xml:space="preserve"><value>Do not delete by hand</value></data>
   <data name="InProtectedFolder" xml:space="preserve"><value>Located in a protected folder (such as Program Files), so CacheSweep does not delete it.</value></data>
+  <data name="AiExplain" xml:space="preserve">
+    <value>Explain with AI</value>
+  </data>
+  <data name="AiDownload" xml:space="preserve">
+    <value>Download AI model (~{0})</value>
+  </data>
+  <data name="AiRemove" xml:space="preserve">
+    <value>Remove model</value>
+  </data>
+  <data name="AiLabel" xml:space="preserve">
+    <value>AI guess, may be wrong</value>
+  </data>
+  <data name="AiNotInstalled" xml:space="preserve">
+    <value>Optional: a local AI model can guess what unknown folders hold.</value>
+  </data>
+  <data name="AiReady" xml:space="preserve">
+    <value>AI model {0} is ready. It runs offline.</value>
+  </data>
+  <data name="AiDownloadConfirm" xml:space="preserve">
+    <value>Download the AI model {0}?
+
+Size: {1}
+Source: {2}
+License: {3}
+Saved to: {4}
+
+This download is the only use of the internet.</value>
+  </data>
+  <data name="AiDownloading" xml:space="preserve">
+    <value>Downloading model: {0} of {1}</value>
+  </data>
+  <data name="AiVerifying" xml:space="preserve">
+    <value>Verifying the model file...</value>
+  </data>
+  <data name="AiDownloadCancelled" xml:space="preserve">
+    <value>Download cancelled. The part already received is kept to continue later.</value>
+  </data>
+  <data name="AiVerifyFailed" xml:space="preserve">
+    <value>The downloaded file did not match the pinned SHA-256, so it was deleted.</value>
+  </data>
+  <data name="AiDownloadFailed" xml:space="preserve">
+    <value>Download failed: {0}</value>
+  </data>
+  <data name="AiRemoveConfirm" xml:space="preserve">
+    <value>Remove the AI model from this computer?
+
+{0}</value>
+  </data>
+  <data name="AiRemoveFailed" xml:space="preserve">
+    <value>The model could not be removed: {0}</value>
+  </data>
+  <data name="AiThinking" xml:space="preserve">
+    <value>The AI is guessing about {0}...</value>
+  </data>
+  <data name="AiNoAnswer" xml:space="preserve">
+    <value>The AI gave no answer.</value>
+  </data>
+  <data name="AiCancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="AiTimeout" xml:space="preserve">
+    <value>The AI took too long and was stopped.</value>
+  </data>
+  <data name="AiFailed" xml:space="preserve">
+    <value>The AI could not run: {0}</value>
+  </data>
+  <data name="AiRuntimeMissing" xml:space="preserve">
+    <value>The AI could not load. Install the Microsoft Visual C++ Redistributable 2015-2022 (x64), then try again.</value>
+  </data>
 </root>

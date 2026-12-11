@@ -105,4 +105,73 @@ Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau men
   <data name="HintCareful" xml:space="preserve"><value>Hati-hati sebelum menghapus</value></data>
   <data name="HintNo" xml:space="preserve"><value>Jangan dihapus manual</value></data>
   <data name="InProtectedFolder" xml:space="preserve"><value>Berada di folder yang dilindungi (misalnya Program Files), jadi CacheSweep tidak menghapusnya.</value></data>
+  <data name="AiExplain" xml:space="preserve">
+    <value>Jelaskan dengan AI</value>
+  </data>
+  <data name="AiDownload" xml:space="preserve">
+    <value>Unduh model AI (~{0})</value>
+  </data>
+  <data name="AiRemove" xml:space="preserve">
+    <value>Hapus model</value>
+  </data>
+  <data name="AiLabel" xml:space="preserve">
+    <value>Tebakan AI, bisa salah</value>
+  </data>
+  <data name="AiNotInstalled" xml:space="preserve">
+    <value>Opsional: model AI lokal bisa menebak isi folder yang belum dikenal.</value>
+  </data>
+  <data name="AiReady" xml:space="preserve">
+    <value>Model AI {0} siap. Berjalan offline.</value>
+  </data>
+  <data name="AiDownloadConfirm" xml:space="preserve">
+    <value>Unduh model AI {0}?
+
+Ukuran: {1}
+Sumber: {2}
+Lisensi: {3}
+Disimpan di: {4}
+
+Hanya unduhan ini yang memakai internet.</value>
+  </data>
+  <data name="AiDownloading" xml:space="preserve">
+    <value>Mengunduh model: {0} dari {1}</value>
+  </data>
+  <data name="AiVerifying" xml:space="preserve">
+    <value>Memeriksa berkas model...</value>
+  </data>
+  <data name="AiDownloadCancelled" xml:space="preserve">
+    <value>Unduhan dibatalkan. Bagian yang sudah ada disimpan untuk dilanjutkan.</value>
+  </data>
+  <data name="AiVerifyFailed" xml:space="preserve">
+    <value>Berkas yang diunduh tidak cocok dengan SHA-256 yang ditetapkan, jadi sudah dihapus.</value>
+  </data>
+  <data name="AiDownloadFailed" xml:space="preserve">
+    <value>Unduhan gagal: {0}</value>
+  </data>
+  <data name="AiRemoveConfirm" xml:space="preserve">
+    <value>Hapus model AI dari komputer ini?
+
+{0}</value>
+  </data>
+  <data name="AiRemoveFailed" xml:space="preserve">
+    <value>Model tidak bisa dihapus: {0}</value>
+  </data>
+  <data name="AiThinking" xml:space="preserve">
+    <value>AI sedang menebak isi {0}...</value>
+  </data>
+  <data name="AiNoAnswer" xml:space="preserve">
+    <value>AI tidak memberi jawaban.</value>
+  </data>
+  <data name="AiCancelled" xml:space="preserve">
+    <value>Dibatalkan.</value>
+  </data>
+  <data name="AiTimeout" xml:space="preserve">
+    <value>AI terlalu lama menjawab, jadi dihentikan.</value>
+  </data>
+  <data name="AiFailed" xml:space="preserve">
+    <value>AI gagal dijalankan: {0}</value>
+  </data>
+  <data name="AiRuntimeMissing" xml:space="preserve">
+    <value>AI tidak bisa dimuat. Pasang Microsoft Visual C++ Redistributable 2015-2022 (x64), lalu coba lagi.</value>
+  </data>
 </root>

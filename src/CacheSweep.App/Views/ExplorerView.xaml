@@ -35,6 +35,21 @@
         <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,6,0,0" Foreground="Gray"
                    TextTrimming="CharacterEllipsis" />
 
+        <!-- Optional local AI, only for folders the knowledge base does not cover -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,8,0,0" DataContext="{Binding Ai}">
+            <Button Content="{Binding DownloadText}" Command="{Binding DownloadCommand}" Padding="10,2" Margin="0,0,8,0"
+                    Visibility="{Binding CanDownloadModel, Converter={StaticResource BoolToVisibility}}" />
+            <Button Content="{loc:Loc AiRemove}" Command="{Binding RemoveCommand}" Padding="10,2" Margin="0,0,8,0"
+                    Visibility="{Binding CanRemoveModel, Converter={StaticResource BoolToVisibility}}" />
+            <ProgressBar Width="160" Height="6" Margin="0,0,8,0" Maximum="100" Value="{Binding Percent}"
+                         Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
+            <Button Content="{loc:Loc Cancel}" Command="{Binding DownloadCancelCommand}" Padding="10,2" Margin="0,0,8,0"
+                    Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}" />
+            <Button Content="{loc:Loc Cancel}" Command="{Binding ExplainCancelCommand}" Padding="10,2" Margin="0,0,8,0"
+                    Visibility="{Binding IsExplaining, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding State}" Foreground="Gray" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </WrapPanel>
+
         <!-- The folder being listed -->
         <Border DockPanel.Dock="Top" Margin="0,8,0,0" Padding="10,6" BorderThickness="1"
                 BorderBrush="{DynamicResource BorderLineBrush}"
@@ -45,6 +60,10 @@
                             Padding="10,2" Margin="0,0,10,0" />
                     <Button DockPanel.Dock="Right" Content="{loc:Loc OpenFolder}" Padding="8,2" Margin="8,0,0,0"
                             Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Current}" />
+                    <Button DockPanel.Dock="Right" Content="{loc:Loc AiExplain}" Padding="8,2" Margin="8,0,0,0"
+                            Command="{Binding Ai.ExplainCommand}" CommandParameter="{Binding Current}"
+                            Visibility="{Binding Current.CanAskAi, Converter={StaticResource BoolToVisibility},
+                                         FallbackValue=Collapsed}" />
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Current.SizeText}" FontWeight="SemiBold"
                                VerticalAlignment="Center" />
                     <TextBlock Text="{Binding Current.Path}" ToolTip="{Binding Current.Path}" FontWeight="SemiBold"
@@ -54,6 +73,12 @@
                            Visibility="{Binding Current.OwnerText, Converter={StaticResource NullToCollapsed}}" />
                 <TextBlock Text="{Binding Current.Description}" TextWrapping="Wrap" Foreground="Gray"
                            Visibility="{Binding Current.Description, Converter={StaticResource NullToCollapsed}}" />
+                <StackPanel Margin="0,4,0,0"
+                            Visibility="{Binding Current.AiText, Converter={StaticResource NullToCollapsed},
+                                         FallbackValue=Collapsed}">
+                    <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Current.AiText}" TextWrapping="Wrap" />
+                </StackPanel>
                 <TextBlock Text="{Binding OwnFilesText}" Foreground="Gray" />
             </StackPanel>
         </Border>
@@ -68,6 +93,11 @@
                                 VerticalAlignment="Center"
                                 Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" />
+                        <Button DockPanel.Dock="Right" Content="{loc:Loc AiExplain}" Padding="8,0" Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                Command="{Binding DataContext.Ai.ExplainCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Visibility="{Binding CanAskAi, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Width="90" TextAlignment="Right"
                                    VerticalAlignment="Center" />
                         <StackPanel>
@@ -77,6 +107,10 @@
                                        Visibility="{Binding OwnerText, Converter={StaticResource NullToCollapsed}}" />
                             <TextBlock Text="{Binding Description}" Foreground="Gray" TextWrapping="Wrap"
                                        Visibility="{Binding Description, Converter={StaticResource NullToCollapsed}}" />
+                            <StackPanel Visibility="{Binding AiText, Converter={StaticResource NullToCollapsed}}">
+                                <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding AiText}" TextWrapping="Wrap" />
+                            </StackPanel>
                         </StackPanel>
                     </DockPanel>
                 </DataTemplate>

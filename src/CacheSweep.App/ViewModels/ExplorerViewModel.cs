@@ -30,7 +30,10 @@ public sealed partial class ExplorerViewModel : ObservableObject
             .Where(d => d.DriveType is DriveType.Fixed or DriveType.Removable && d.IsReady)
             .Select(d => d.Name)
             .ToList();
+        Ai.GuessesChanged += RefreshRows;
     }
+
+    public AiViewModel Ai { get; } = new();
 
     public IReadOnlyList<string> Drives { get; }
     public ObservableCollection<FolderRowViewModel> Rows { get; } = [];
@@ -59,11 +62,17 @@ public sealed partial class ExplorerViewModel : ObservableObject
         OnPropertyChanged(nameof(Status));
     }
 
-    public void Refresh()
+    private void RefreshRows()
     {
         Current?.Refresh();
         foreach (var row in Rows)
             row.Refresh();
+    }
+
+    public void Refresh()
+    {
+        Ai.Refresh();
+        RefreshRows();
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(OwnFilesText));
     }
@@ -122,10 +131,10 @@ public sealed partial class ExplorerViewModel : ObservableObject
 
     private void Show(FolderNode node)
     {
-        Current = new FolderRowViewModel(node, _index?.Find(node.Path), node.Bytes);
+        Current = new FolderRowViewModel(node, _index?.Find(node.Path), node.Bytes, Ai);
         Rows.Clear();
         foreach (var child in node.Children)
-            Rows.Add(new FolderRowViewModel(child, _index?.Find(child.Path), node.Bytes));
+            Rows.Add(new FolderRowViewModel(child, _index?.Find(child.Path), node.Bytes, Ai));
         SelectedRow = Rows.FirstOrDefault();
     }
 
