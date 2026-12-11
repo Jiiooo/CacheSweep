@@ -143,6 +143,131 @@ public sealed class AiTests : IDisposable
         Assert.False(store.IsInstalled);
     }
 
+    private static AiModel Successor() => Pinned() with { Replaces = ["old.gguf", @"..\outside.gguf"] };
+
+    [Fact]
+    public async Task A_replaced_model_is_not_used_and_is_deleted_after_the_new_one_verifies()
+    {
+        var old = _sandbox.File_(Path.Combine("models", "old.gguf"), Content.Length);
+        var part = _sandbox.File_(Path.Combine("models", "old.gguf.part"));
+        var other = _sandbox.File_(Path.Combine("models", "mine.gguf"));
+        var outside = _sandbox.File_("outside.gguf");
+        var store = Store(new FakeServer(Content), Successor());
+
+        Assert.False(store.IsInstalled);
+        Assert.True(store.HasReplacedModel);
+
+        await store.DownloadAsync();
+
+        Assert.True(store.IsInstalled);
+        Assert.False(File.Exists(old));
+        Assert.False(File.Exists(part));
+        Assert.True(File.Exists(other));
+        Assert.True(File.Exists(outside));
+    }
+
+    [Fact]
+    public async Task A_replaced_model_stays_when_the_new_one_fails_verification()
+    {
+        var old = _sandbox.File_(Path.Combine("models", "old.gguf"));
+        var store = Store(new FakeServer(new byte[Content.Length]), Successor());
+
+        await Assert.ThrowsAsync<ModelVerificationException>(() => store.DownloadAsync());
+
+        Assert.True(File.Exists(old));
+    }
+
+    [Fact]
+    public void Remove_model_also_removes_a_replaced_one()
+    {
+        var old = _sandbox.File_(Path.Combine("models", "old.gguf"));
+        var outside = _sandbox.File_("outside.gguf");
+
+        Store(new FakeServer(Content), Successor()).Remove();
+
+        Assert.False(File.Exists(old));
+        Assert.True(File.Exists(outside));
+    }
+
+    private sealed class FakeRuntime(string? gpu, params int[] failing) : IModelRuntime
+    {
+        public List<int> Tried { get; } = [];
+        public int Unloads { get; private set; }
+        public HashSet<int> Failing { get; } = [.. failing];
+
+        public string? FindGpu() => gpu;
+
+        public Task<string> RunAsync(int gpuLayers, FolderQuestion question, CancellationToken cancellationToken)
+        {
+            Tried.Add(gpuLayers);
+            return Failing.Contains(gpuLayers)
+                ? Task.FromException<string>(new InvalidOperationException("out of memory"))
+                : Task.FromResult("answer");
+        }
+
+        public Task UnloadAsync()
+        {
+            Unloads++;
+            return Task.CompletedTask;
+        }
+    }
+
+    private static readonly FolderQuestion Question = new(@"C:\x", [], 1, AppLanguage.English);
+    private const int All = DeviceExplainer.AllLayers;
+    private const int Part = DeviceExplainer.PartialLayers;
+
+    [Theory]
+    [InlineData(new int[0], new[] { All }, "Test GPU", false)]
+    [InlineData(new[] { All }, new[] { All, Part }, "Test GPU", true)]
+    [InlineData(new[] { All, Part }, new[] { All, Part, 0 }, null, false)]
+    public async Task The_gpu_is_tried_first_then_part_of_it_then_the_cpu(
+        int[] failing, int[] tried, string? device, bool partial)
+    {
+        var runtime = new FakeRuntime("Test GPU", failing);
+        var explainer = new DeviceExplainer(runtime);
+
+        Assert.Equal("answer", await explainer.ExplainAsync(Question, default));
+
+        Assert.Equal(tried, runtime.Tried);
+        Assert.Equal(failing.Length, runtime.Unloads);
+        Assert.Equal(new AiDevice(device, partial), explainer.Device);
+
+        // The step that worked is used again, until the model is unloaded.
+        runtime.Tried.Clear();
+        await explainer.ExplainAsync(Question, default);
+        Assert.Equal([tried[^1]], runtime.Tried);
+
+        runtime.Tried.Clear();
+        await explainer.UnloadAsync();
+        Assert.Null(explainer.Device);
+        await explainer.ExplainAsync(Question, default);
+        Assert.Equal(tried, runtime.Tried);
+    }
+
+    [Fact]
+    public async Task Without_a_gpu_only_the_cpu_is_used()
+    {
+        var runtime = new FakeRuntime(null);
+
+        await new DeviceExplainer(runtime).ExplainAsync(Question, default);
+
+        Assert.Equal([0], runtime.Tried);
+    }
+
+    [Fact]
+    public async Task When_every_device_fails_the_error_is_reported_and_all_are_tried_next_time()
+    {
+        var runtime = new FakeRuntime("Test GPU", All, Part, 0);
+        var explainer = new DeviceExplainer(runtime);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => explainer.ExplainAsync(Question, default));
+        runtime.Failing.Clear();
+        runtime.Tried.Clear();
+        await explainer.ExplainAsync(Question, default);
+
+        Assert.Equal([All], runtime.Tried);
+    }
+
     [Fact]
     public async Task Only_https_is_used()
     {

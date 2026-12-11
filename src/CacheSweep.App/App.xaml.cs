@@ -12,7 +12,7 @@ public partial class App : Application
         // Used by build/publish.ps1: loads the native llama.cpp libraries from the published exe, then exits.
         if (e.Args is ["--check-ai-runtime"])
         {
-            Shutdown(Ai.LlamaFolderExplainer.CanLoadRuntime() ? 0 : 1);
+            Shutdown(Ai.LlamaRuntime.CanLoadRuntime() ? 0 : 1);
             return;
         }
 

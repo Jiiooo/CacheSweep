@@ -16,7 +16,7 @@ public sealed partial class AiViewModel : ObservableObject
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(120);
 
     private readonly ModelStore _store;
-    private readonly LlamaFolderExplainer _explainer;
+    private readonly DeviceExplainer _explainer;
     private readonly FolderAdvisor _advisor;
 
     // Guesses live only as long as the app; they are never saved.
@@ -29,7 +29,7 @@ public sealed partial class AiViewModel : ObservableObject
     {
         var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         _store = new ModelStore(AiModel.Default, ModelStore.DefaultDirectory, http);
-        _explainer = new LlamaFolderExplainer(_store.ModelPath);
+        _explainer = new DeviceExplainer(new LlamaRuntime(_store.ModelPath));
         _advisor = new FolderAdvisor(_explainer, AnswerTimeout);
         _isInstalled = _store.IsInstalled;
     }
@@ -56,11 +56,23 @@ public sealed partial class AiViewModel : ObservableObject
 
     public bool IsBusy => IsDownloading || IsExplaining;
     public bool CanDownloadModel => !IsInstalled && !IsDownloading;
-    public bool CanRemoveModel => (IsInstalled || _store.PartialBytes > 0) && !IsBusy;
+    public bool CanRemoveModel => (IsInstalled || _store.PartialBytes > 0 || _store.HasReplacedModel) && !IsBusy;
     public string DownloadText => Text.Format("AiDownload", Size(_store.Model.SizeBytes));
 
     public string State => _message?.Invoke()
-        ?? (IsInstalled ? Text.Format("AiReady", _store.Model.Name) : Text.Get("AiNotInstalled"));
+        ?? (IsInstalled ? Ready() : Text.Get(_store.HasReplacedModel ? "AiOldModel" : "AiNotInstalled"));
+
+    private string Ready()
+    {
+        var ready = Text.Format("AiReady", _store.Model.Name);
+        return _explainer.Device switch
+        {
+            null => ready,
+            { Gpu: null } => $"{ready} CPU",
+            { Partial: true } device => $"{ready} {Text.Format("AiGpuPartial", device.Gpu!)}",
+            var device => $"{ready} GPU: {device.Gpu}"
+        };
+    }
 
     public string? GuessFor(string path) => _guesses.GetValueOrDefault((path, Text.Language))?.Text;
 

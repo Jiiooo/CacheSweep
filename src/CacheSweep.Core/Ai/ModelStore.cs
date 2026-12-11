@@ -13,7 +13,7 @@ public sealed class ModelVerificationException() : IOException("The downloaded m
 
 /// <summary>
 /// Keeps the model in one folder. This is the only code in the app that uses the network. It writes and
-/// removes nothing but the model file and its ".part" file.
+/// removes nothing but the model files it knows by name and their ".part" files, in that folder.
 /// </summary>
 public sealed class ModelStore(AiModel model, string directory, HttpClient http)
 {
@@ -32,6 +32,14 @@ public sealed class ModelStore(AiModel model, string directory, HttpClient http)
 
     /// <summary>Bytes kept from an interrupted download.</summary>
     public long PartialBytes => new FileInfo(PartPath) is { Exists: true } file ? file.Length : 0;
+
+    /// <summary>A model this app downloaded earlier and no longer uses is still on disk.</summary>
+    public bool HasReplacedModel => ReplacedFiles().Any(File.Exists);
+
+    // Only the file name is used, so nothing outside the model folder can be named.
+    private IEnumerable<string> ReplacedFiles() => model.Replaces
+        .Select(name => Path.Combine(directory, Path.GetFileName(name)))
+        .SelectMany(path => new[] { path, path + ".part" });
 
     /// <summary>
     /// Downloads to a temporary file, continuing an earlier attempt if the server allows it, and gives
@@ -62,6 +70,16 @@ public sealed class ModelStore(AiModel model, string directory, HttpClient http)
         }
 
         File.Move(PartPath, ModelPath, overwrite: true);
+
+        try
+        {
+            foreach (var old in ReplacedFiles())
+                File.Delete(old);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The new model works anyway, and Remove can try again.
+        }
     }
 
     private async Task FetchAsync(IProgress<ModelDownloadProgress>? progress, CancellationToken cancellationToken)
@@ -127,5 +145,7 @@ public sealed class ModelStore(AiModel model, string directory, HttpClient http)
     {
         File.Delete(ModelPath);
         File.Delete(PartPath);
+        foreach (var old in ReplacedFiles().Where(File.Exists))
+            File.Delete(old);
     }
 }

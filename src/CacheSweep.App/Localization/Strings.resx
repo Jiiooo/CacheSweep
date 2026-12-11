@@ -120,6 +120,12 @@ Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau men
   <data name="AiNotInstalled" xml:space="preserve">
     <value>Opsional: model AI lokal bisa menebak isi folder yang belum dikenal.</value>
   </data>
+  <data name="AiOldModel" xml:space="preserve">
+    <value>Model AI lama masih tersimpan dan tidak dipakai lagi. Unduh model baru untuk memakai AI.</value>
+  </data>
+  <data name="AiGpuPartial" xml:space="preserve">
+    <value>GPU: {0} (sebagian di CPU)</value>
+  </data>
   <data name="AiReady" xml:space="preserve">
     <value>Model AI {0} siap. Berjalan offline.</value>
   </data>

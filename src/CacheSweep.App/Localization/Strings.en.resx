@@ -120,6 +120,12 @@ They can be restored from the Recycle Bin. If Windows asks whether to delete per
   <data name="AiNotInstalled" xml:space="preserve">
     <value>Optional: a local AI model can guess what unknown folders hold.</value>
   </data>
+  <data name="AiOldModel" xml:space="preserve">
+    <value>An older AI model is still on disk and no longer used. Download the new model to use the AI.</value>
+  </data>
+  <data name="AiGpuPartial" xml:space="preserve">
+    <value>GPU: {0} (partly on CPU)</value>
+  </data>
   <data name="AiReady" xml:space="preserve">
     <value>AI model {0} is ready. It runs offline.</value>
   </data>
