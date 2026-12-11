@@ -105,11 +105,12 @@ The explanations in the Largest folders tab come from [knowledge.json](src/Cache
 
 ## Local AI (optional)
 
-In the Largest folders tab, a folder that [knowledge.json](src/CacheSweep.Core/knowledge.json) does not explain has an **Explain with AI** button. A small language model on your own computer then guesses which program the folder belongs to and what it holds, in the interface language.
+In the Largest folders tab, a folder that [knowledge.json](src/CacheSweep.Core/knowledge.json) does not explain has an **Explain with AI** button. A language model on your own computer then guesses which program the folder belongs to and what it holds, in the interface language.
 
-- The answer is marked **AI guess, may be wrong**, and small models are wrong often. It is text only: it cannot tick, delete or change anything, and it is not saved.
-- The model is not part of the exe. **Download AI model** asks first, showing size and source, then fetches [Qwen3 0.6B, Q8_0](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) (about 640 MB, Apache 2.0) over HTTPS from a pinned revision into `%LOCALAPPDATA%\CacheSweep\models\`. It can be cancelled and resumed. A file that does not match the pinned SHA-256 is deleted. **Remove model** deletes it.
-- That download is the app's only use of the network. Guessing runs offline on the CPU.
+- The answer is marked **AI guess, may be wrong**, and local models can be wrong. It is text only: it cannot tick, delete or change anything, and it is not saved.
+- The model is not part of the exe. **Download AI model** asks first, showing size and source, then fetches [Qwen3 4B, Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (about 2.5 GB, Apache 2.0) over HTTPS from a pinned revision into `%LOCALAPPDATA%\CacheSweep\models\`. It can be cancelled and resumed. A file that does not match the pinned SHA-256 is deleted. **Remove model** deletes it. If you used version 1.3, its smaller model is deleted once the new one has been verified.
+- It runs on a GPU through Vulkan (NVIDIA, AMD or Intel, with a current graphics driver). If the whole model does not fit in video memory, it uses part of the GPU, and otherwise the CPU. The status line shows which one answered. A GPU with 4 GB is enough for the whole model; on the CPU expect a few gigabytes of RAM and slower answers. On a GTX 1650 an answer takes about 1.5 s (4.5 s the first time), on a Ryzen 5 5600H CPU about 6 s.
+- That download is the app's only use of the network. Guessing runs offline on your computer.
 - The model sees the folder path, the names of its largest subfolders and its size. It never sees file names or contents, and your user name is replaced by `%USERPROFILE%` or `%USERNAME%`.
 - It needs the [Microsoft Visual C++ Redistributable 2015-2022 (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist), which most PCs already have. The rest of the app does not need it.
 
@@ -212,4 +213,4 @@ If the file cannot be parsed, the app shows a warning and uses the built-in rule
 
 [MIT](LICENSE)
 
-The AI feature uses [LLamaSharp](https://github.com/SciSharp/LLamaSharp) (MIT) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), both included in the exe. The optional model, [Qwen3](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) by the Qwen team, is licensed under Apache 2.0 and downloaded separately.
+The AI feature uses [LLamaSharp](https://github.com/SciSharp/LLamaSharp) (MIT) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), both included in the exe. The optional model, [Qwen3](https://huggingface.co/Qwen/Qwen3-4B-GGUF) by the Qwen team, is licensed under Apache 2.0 and downloaded separately.
