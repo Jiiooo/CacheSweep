@@ -1,5 +1,14 @@
 [
   {
+    "paths": ["%LOCALAPPDATA%\\CacheSweep\\models"],
+    "owner": "CacheSweep",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "The local AI model. Delete it with Remove model in the Largest folders tab.",
+      "id": "Model AI lokal. Hapus lewat tombol Hapus model di tab Folder terbesar."
+    }
+  },
+  {
     "paths": [
       "%WINDIR%"
     ],

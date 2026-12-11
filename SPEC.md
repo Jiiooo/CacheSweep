@@ -32,6 +32,7 @@ CacheSweep/
       Scanning/         Scanner, hasil scan, hitung ukuran
       Cleaning/         Cleaner, laporan hasil pembersihan
       Exploring/        penjelajah folder terbesar (hanya baca)
+      Reporting/        pemilihan folder untuk tab Laporan
       Knowledge/        pemuat knowledge.json
       Ai/               model terpin, unduhan, prompt, IFolderExplainer
       Platform/         P/Invoke (Recycle Bin, cek Admin), path expander
@@ -183,7 +184,7 @@ Keputusan desain (tabel di atas ada di kode, `Projects/ProjectLayout.cs`, bukan 
 
 ## 7. Tampilan (WPF)
 
-Satu jendela utama dengan tiga tab, **Cache** (gambar di bawah), **Proyek lama**, dan **Folder terbesar**. Ukuran disk tampil di atas semua tab.
+Satu jendela utama dengan empat tab, **Cache** (gambar di bawah), **Proyek lama**, **Folder terbesar**, dan **Laporan** (Tahap 7). Ukuran disk tampil di atas semua tab.
 
 ```text
 ┌ CacheSweep ────────────────────────────── [EN] [☀/☾] ┐
@@ -280,6 +281,11 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Jawaban AI selalu ReviewOnly, diberi label "Tebakan AI, bisa salah", hanya teks: tidak punya jalur hapus, tidak bisa mencentang, tidak disimpan, tidak pernah jadi aturan.
 - Perlu Microsoft Visual C++ Redistributable 2015-2022 (x64) di komputer pengguna; tanpanya hanya fitur AI yang gagal, dengan pesan yang jelas.
 - `build/publish.ps1` memeriksa bahwa library native, termasuk Vulkan kalau komputer punya `vulkan-1.dll`, termuat dari exe single-file (`--check-ai-runtime`). Exe: 68,6 MB tanpa AI, 77,0 MB dengan CPU saja, 93,3 MB dengan Vulkan.
+
+**Tahap 7: laporan otomatis** (disetujui pemilik, selesai)
+- Tab **Laporan**: satu tombol memeriksa semua aturan lalu folder di `%USERPROFILE%` (ukuran 500 MB ke atas). Hanya baca.
+- Tiga daftar: **Disarankan dibersihkan** (hanya aturan `Safe` yang bisa dicentang), **Pertimbangkan dulu** (aturan lain selain `Info`, dan folder basis pengetahuan yang `Yes` atau `Careful`), **Folder besar tak dikenal** (maksimal 10, `Reporting/ReportFolders.cs`).
+- AI menjelaskan folder tak dikenal secara otomatis kalau modelnya sudah terpasang; tidak pernah mengunduh sendiri. **Saran hapus tidak pernah datang dari AI**, dan tab ini tidak punya jalur hapus.
 
 ## 9. Di luar cakupan v1
 

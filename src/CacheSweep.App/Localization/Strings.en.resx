@@ -180,4 +180,15 @@ This download is the only use of the internet.</value>
   <data name="AiRuntimeMissing" xml:space="preserve">
     <value>The AI could not load. Install the Microsoft Visual C++ Redistributable 2015-2022 (x64), then try again.</value>
   </data>
+  <data name="TabReport" xml:space="preserve"><value>Report</value></data>
+  <data name="ReportIntro" xml:space="preserve"><value>One press checks every cache rule and the large folders in your user profile. Nothing is deleted. To clean, use the Cache tab.</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Create report</value></data>
+  <data name="ReportReady" xml:space="preserve"><value>No report yet.</value></data>
+  <data name="ReportGuessing" xml:space="preserve"><value>The AI is describing unknown folder {0} of {1}...</value></data>
+  <data name="ReportDone" xml:space="preserve"><value>The report is ready.</value></data>
+  <data name="ReportDoneNoAi" xml:space="preserve"><value>The report is ready. Download the AI model in the Largest folders tab to have unknown folders described.</value></data>
+  <data name="ReportSuggested" xml:space="preserve"><value>Suggested to clean ({0})</value></data>
+  <data name="ReportConsider" xml:space="preserve"><value>Consider first</value></data>
+  <data name="ReportUnknown" xml:space="preserve"><value>Large unknown folders</value></data>
+  <data name="ReportUnknownNote" xml:space="preserve"><value>There is no advice to delete these. The AI text is only a guess.</value></data>
 </root>

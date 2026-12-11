@@ -180,4 +180,15 @@ Hanya unduhan ini yang memakai internet.</value>
   <data name="AiRuntimeMissing" xml:space="preserve">
     <value>AI tidak bisa dimuat. Pasang Microsoft Visual C++ Redistributable 2015-2022 (x64), lalu coba lagi.</value>
   </data>
+  <data name="TabReport" xml:space="preserve"><value>Laporan</value></data>
+  <data name="ReportIntro" xml:space="preserve"><value>Sekali tekan: memeriksa semua aturan cache dan folder besar di profil pengguna. Tidak ada yang dihapus. Untuk membersihkan, buka tab Cache.</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Buat laporan</value></data>
+  <data name="ReportReady" xml:space="preserve"><value>Belum ada laporan.</value></data>
+  <data name="ReportGuessing" xml:space="preserve"><value>AI menjelaskan folder tak dikenal {0} dari {1}...</value></data>
+  <data name="ReportDone" xml:space="preserve"><value>Laporan selesai.</value></data>
+  <data name="ReportDoneNoAi" xml:space="preserve"><value>Laporan selesai. Unduh model AI di tab Folder terbesar untuk mendapat penjelasan folder tak dikenal.</value></data>
+  <data name="ReportSuggested" xml:space="preserve"><value>Disarankan dibersihkan ({0})</value></data>
+  <data name="ReportConsider" xml:space="preserve"><value>Pertimbangkan dulu</value></data>
+  <data name="ReportUnknown" xml:space="preserve"><value>Folder besar tak dikenal</value></data>
+  <data name="ReportUnknownNote" xml:space="preserve"><value>Tidak ada saran hapus untuk folder ini. Penjelasan AI hanya tebakan.</value></data>
 </root>

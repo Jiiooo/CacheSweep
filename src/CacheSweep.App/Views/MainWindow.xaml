@@ -251,6 +251,9 @@
             <TabItem Header="{loc:Loc TabExplorer}">
                 <views:ExplorerView DataContext="{Binding Explorer}" />
             </TabItem>
+            <TabItem Header="{loc:Loc TabReport}">
+                <views:ReportView DataContext="{Binding Report}" />
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

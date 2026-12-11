@@ -1,0 +1,77 @@
+<UserControl x:Class="CacheSweep.App.Views.ReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:CacheSweep.App.Converters"
+             xmlns:vm="clr-namespace:CacheSweep.App.ViewModels"
+             xmlns:loc="clr-namespace:CacheSweep.App.Localization">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Margin" Value="0,14,0,2" />
+        </Style>
+
+        <DataTemplate x:Key="Line" DataType="{x:Type vm:ReportLine}">
+            <StackPanel Margin="0,6,0,0">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{loc:Loc OpenFolder}" Padding="8,0" Margin="8,0,0,0"
+                            Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Path}"
+                            Visibility="{Binding Path, Converter={StaticResource NullToCollapsed}}" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Foreground="Gray" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc ReportIntro}" TextWrapping="Wrap" />
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="{loc:Loc ReportCreate}" Command="{Binding CreateCommand}" Padding="26,5" />
+            <Button Content="{loc:Loc Cancel}" Command="{Binding CreateCancelCommand}" Padding="14,5" Margin="8,0,0,0"
+                    Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <ProgressBar DockPanel.Dock="Top" Height="4" Margin="0,8,0,0" IsIndeterminate="{Binding IsRunning}"
+                     Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" Margin="0,6,0,0" Foreground="Gray"
+                   TextWrapping="Wrap" />
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding HasReport, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="{Binding SuggestedTitle}" Style="{StaticResource SectionTitle}" />
+                <ItemsControl ItemsSource="{Binding Suggested}" ItemTemplate="{StaticResource Line}" />
+
+                <TextBlock Text="{loc:Loc ReportConsider}" Style="{StaticResource SectionTitle}" />
+                <ItemsControl ItemsSource="{Binding Consider}" ItemTemplate="{StaticResource Line}" />
+
+                <TextBlock Text="{loc:Loc ReportUnknown}" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{loc:Loc ReportUnknownNote}" TextWrapping="Wrap" Foreground="Gray" />
+                <ItemsControl ItemsSource="{Binding Unknown}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,6,0,0">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{loc:Loc OpenFolder}" Padding="8,0" Margin="8,0,0,0"
+                                            Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding Path}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                                <StackPanel Visibility="{Binding AiText, Converter={StaticResource NullToCollapsed}}">
+                                    <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding AiText}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

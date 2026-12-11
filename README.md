@@ -103,6 +103,16 @@ You choose one or more root folders. A folder is offered only if its marker file
 
 The explanations in the Largest folders tab come from [knowledge.json](src/CacheSweep.Core/knowledge.json), written for this project. It is information only and never causes anything to be deleted. Sizes in that tab skip junctions and symlinks; folders that cannot be read are counted and reported, and hard-linked files (as in `WinSxS`) are counted more than once.
 
+## Report
+
+The **Report** tab does one read-only pass with one button: every cleanup rule, then the large folders (500 MB or more) in your user profile. It sorts the result into three lists:
+
+- **Suggested to clean:** only rules marked Safe.
+- **Consider first:** Caution and review-only rules, and folders the knowledge base knows, with what you would lose.
+- **Large unknown folders:** up to 10. If the AI model is installed it describes each one, without any advice to delete. The report never downloads the model.
+
+Nothing is ticked or deleted from this tab. Clean from the Cache tab as usual.
+
 ## Local AI (optional)
 
 In the Largest folders tab, a folder that [knowledge.json](src/CacheSweep.Core/knowledge.json) does not explain has an **Explain with AI** button. A language model on your own computer then guesses which program the folder belongs to and what it holds, in the interface language.

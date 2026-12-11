@@ -43,6 +43,8 @@ public sealed partial class MainViewModel : ObservableObject
             ? Text.Format("RulesWarning", string.Join("; ", _rules.Warnings.Select(Describe)))
             : Text.Get("Ready"));
 
+        Report = new ReportViewModel(_scanner, new FolderExplorer(fileSystem), expander, guard, _rules.Rules, Explorer.Ai);
+
         RefreshDisk();
         UpdateSelectedTotal();
         Text.Changed += OnLanguageChanged;
@@ -94,10 +96,12 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(Summary));
         Projects.Refresh();
         Explorer.Refresh();
+        Report.Refresh();
     }
 
     public ProjectsViewModel Projects { get; }
     public ExplorerViewModel Explorer { get; }
+    public ReportViewModel Report { get; }
     public ObservableCollection<RuleItemViewModel> Items { get; } = [];
 
     [ObservableProperty] private RuleItemViewModel? _selectedItem;

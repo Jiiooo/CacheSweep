@@ -156,13 +156,16 @@ public sealed partial class ExplorerViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private static void OpenFolder(FolderRowViewModel? row)
+    private static void OpenFolder(FolderRowViewModel? row) => Open(row?.Path);
+
+    /// <summary>Shows a folder in Explorer.</summary>
+    internal static void Open(string? path)
     {
-        if (row is null || !Directory.Exists(row.Path))
+        if (path is null || !Directory.Exists(path))
             return;
 
         var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        Process.Start(new ProcessStartInfo(explorer, $"\"{row.Path}\""))?.Dispose();
+        Process.Start(new ProcessStartInfo(explorer, $"\"{path}\""))?.Dispose();
     }
 
     private static string Size(long bytes) => SizeFormatter.Format(bytes, Text.Culture);
