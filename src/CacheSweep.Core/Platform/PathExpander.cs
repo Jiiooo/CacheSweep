@@ -6,7 +6,12 @@ namespace CacheSweep.Core.Platform;
 /// </summary>
 public sealed class PathExpander(IFileSystem fileSystem, Func<string, string?>? variables = null)
 {
-    private readonly Func<string, string?> _variables = variables ?? Environment.GetEnvironmentVariable;
+    private readonly Func<string, string?> _variables = variables ?? SystemVariable;
+
+    private static string? SystemVariable(string name) =>
+        name.Equals(SteamLocation.Variable, StringComparison.OrdinalIgnoreCase)
+            ? SteamLocation.Find()
+            : Environment.GetEnvironmentVariable(name);
 
     public IReadOnlyList<string> Expand(string rulePath)
     {

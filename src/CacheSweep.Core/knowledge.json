@@ -1,0 +1,574 @@
+[
+  {
+    "paths": [
+      "%WINDIR%"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "No",
+    "description": {
+      "en": "The Windows operating system itself.",
+      "id": "Sistem operasi Windows itu sendiri."
+    }
+  },
+  {
+    "paths": [
+      "%WINDIR%\\WinSxS"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Component store that Windows uses for updates and repairs. Many files are hard links, so the shown size is larger than what it really uses. Only Disk Cleanup or DISM may shrink it.",
+      "id": "Gudang komponen yang dipakai Windows untuk pembaruan dan perbaikan. Banyak filenya berupa hard link, jadi ukuran yang tampil lebih besar dari pemakaian sebenarnya. Hanya Disk Cleanup atau DISM yang boleh mengecilkannya."
+    }
+  },
+  {
+    "paths": [
+      "%WINDIR%\\Installer"
+    ],
+    "owner": "Windows Installer",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Cached installer files. Programs need them to update, repair or uninstall.",
+      "id": "Salinan file installer. Program memerlukannya untuk diperbarui, diperbaiki, atau dihapus."
+    }
+  },
+  {
+    "paths": [
+      "%WINDIR%\\System32"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Core system files and drivers.",
+      "id": "File inti sistem dan driver."
+    }
+  },
+  {
+    "paths": [
+      "%WINDIR%\\SoftwareDistribution"
+    ],
+    "owner": "Windows Update",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Working folder of Windows Update. The Cache tab can clean its downloads.",
+      "id": "Folder kerja Windows Update. Unduhannya bisa dibersihkan lewat tab Cache."
+    }
+  },
+  {
+    "paths": [
+      "%WINDIR%\\Temp"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Temporary files of Windows and installers. The Cache tab can clean the old ones.",
+      "id": "File sementara Windows dan installer. Yang lama bisa dibersihkan lewat tab Cache."
+    }
+  },
+  {
+    "paths": [
+      "%SystemDrive%\\Windows.old"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "The previous Windows installation, kept after an upgrade. Remove it in Settings > System > Storage.",
+      "id": "Instalasi Windows sebelumnya, disimpan setelah upgrade. Hapus lewat Settings > System > Storage."
+    }
+  },
+  {
+    "paths": [
+      "%SystemDrive%\\$Recycle.Bin"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Contents of the Recycle Bin. Empty it from the Recycle Bin, not by hand.",
+      "id": "Isi Recycle Bin. Kosongkan lewat Recycle Bin, jangan manual."
+    }
+  },
+  {
+    "paths": [
+      "%SystemDrive%\\System Volume Information"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Restore points and file system data, protected by Windows.",
+      "id": "Restore point dan data sistem file, dilindungi Windows."
+    }
+  },
+  {
+    "paths": [
+      "%ProgramFiles%"
+    ],
+    "owner": "Installed programs",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Installed programs. Uninstall them in Settings > Apps instead.",
+      "id": "Program yang terpasang. Hapus lewat Settings > Apps."
+    }
+  },
+  {
+    "paths": [
+      "%ProgramFiles(x86)%"
+    ],
+    "owner": "Installed programs",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Installed 32-bit programs. Uninstall them in Settings > Apps instead.",
+      "id": "Program 32-bit yang terpasang. Hapus lewat Settings > Apps."
+    }
+  },
+  {
+    "paths": [
+      "%PROGRAMDATA%"
+    ],
+    "owner": "Installed programs",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Data that programs share between all users.",
+      "id": "Data program yang dipakai bersama semua pengguna."
+    }
+  },
+  {
+    "paths": [
+      "%PROGRAMDATA%\\Package Cache"
+    ],
+    "owner": "Visual Studio and other installers",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Installer packages needed to repair or uninstall software.",
+      "id": "Paket installer yang diperlukan untuk memperbaiki atau menghapus perangkat lunak."
+    }
+  },
+  {
+    "paths": [
+      "%SystemDrive%\\Users"
+    ],
+    "owner": "Windows",
+    "safeToDelete": "No",
+    "description": {
+      "en": "The profiles of all users of this computer.",
+      "id": "Profil semua pengguna komputer ini."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\AppData"
+    ],
+    "owner": "Windows applications",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Settings, data and caches of your applications.",
+      "id": "Pengaturan, data, dan cache aplikasi Anda."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\AppData\\Local"
+    ],
+    "owner": "Windows applications",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Application data kept on this computer only, including many caches.",
+      "id": "Data aplikasi yang hanya disimpan di komputer ini, termasuk banyak cache."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\AppData\\Roaming"
+    ],
+    "owner": "Windows applications",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Application settings and data that can follow your account.",
+      "id": "Pengaturan dan data aplikasi yang bisa mengikuti akun Anda."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\AppData\\LocalLow"
+    ],
+    "owner": "Windows applications",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Data of sandboxed applications and some games, including save files.",
+      "id": "Data aplikasi terisolasi dan sebagian game, termasuk file save."
+    }
+  },
+  {
+    "paths": [
+      "%TEMP%"
+    ],
+    "owner": "Windows applications",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Temporary files created by applications. Close apps first; files in use cannot be removed.",
+      "id": "File sementara buatan aplikasi. Tutup aplikasi dulu; file yang sedang dipakai tidak bisa dihapus."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Packages"
+    ],
+    "owner": "Microsoft Store apps",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Data of Store apps. Remove or reset an app in Settings > Apps.",
+      "id": "Data aplikasi Store. Hapus atau reset aplikasinya lewat Settings > Apps."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\Downloads"
+    ],
+    "owner": "You",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Files you downloaded. Check them yourself before deleting.",
+      "id": "File yang Anda unduh. Periksa sendiri sebelum dihapus."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\Documents"
+    ],
+    "owner": "You",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Your documents. Many games and programs also keep data here.",
+      "id": "Dokumen Anda. Banyak game dan program juga menyimpan data di sini."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\OneDrive"
+    ],
+    "owner": "Microsoft OneDrive",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Files synced with OneDrive. Deleting them here also deletes them in the cloud.",
+      "id": "File yang disinkronkan dengan OneDrive. Menghapusnya di sini juga menghapusnya di cloud."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data"
+    ],
+    "owner": "Google Chrome",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Chrome profiles: bookmarks, passwords, history and cache. Use the Cache tab for the cache only.",
+      "id": "Profil Chrome: bookmark, kata sandi, riwayat, dan cache. Pakai tab Cache untuk cache saja."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data"
+    ],
+    "owner": "Microsoft Edge",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Edge profiles: favorites, passwords, history and cache. Use the Cache tab for the cache only.",
+      "id": "Profil Edge: favorit, kata sandi, riwayat, dan cache. Pakai tab Cache untuk cache saja."
+    }
+  },
+  {
+    "paths": [
+      "%APPDATA%\\Mozilla\\Firefox\\Profiles"
+    ],
+    "owner": "Mozilla Firefox",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Firefox profiles with bookmarks, passwords and history.",
+      "id": "Profil Firefox berisi bookmark, kata sandi, dan riwayat."
+    }
+  },
+  {
+    "paths": [
+      "%APPDATA%\\discord"
+    ],
+    "owner": "Discord",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Discord settings, sign-in and cache. Deleting it signs you out.",
+      "id": "Pengaturan, login, dan cache Discord. Menghapusnya membuat Anda keluar akun."
+    }
+  },
+  {
+    "paths": [
+      "%APPDATA%\\Code"
+    ],
+    "owner": "Visual Studio Code",
+    "safeToDelete": "No",
+    "description": {
+      "en": "VS Code settings, workspace state and caches.",
+      "id": "Pengaturan, status workspace, dan cache VS Code."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.vscode\\extensions"
+    ],
+    "owner": "Visual Studio Code",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Installed VS Code extensions. Remove them from inside VS Code.",
+      "id": "Ekstensi VS Code yang terpasang. Hapus lewat VS Code."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.nuget\\packages"
+    ],
+    "owner": "NuGet (.NET)",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": ".NET packages. The next restore downloads them again.",
+      "id": "Paket .NET. Restore berikutnya mengunduhnya lagi."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\npm-cache"
+    ],
+    "owner": "npm (Node.js)",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Downloaded npm packages. They are fetched again when needed.",
+      "id": "Paket npm yang diunduh. Diambil lagi saat diperlukan."
+    }
+  },
+  {
+    "paths": [
+      "%APPDATA%\\npm"
+    ],
+    "owner": "npm (Node.js)",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Globally installed npm tools.",
+      "id": "Alat npm yang dipasang global."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\pip\\Cache"
+    ],
+    "owner": "pip (Python)",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Downloaded Python packages.",
+      "id": "Paket Python yang diunduh."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Yarn\\Cache"
+    ],
+    "owner": "Yarn",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Downloaded Yarn packages.",
+      "id": "Paket Yarn yang diunduh."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.gradle"
+    ],
+    "owner": "Gradle",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Gradle downloads, caches and settings. Rebuilding them takes a long time.",
+      "id": "Unduhan, cache, dan pengaturan Gradle. Membuatnya ulang butuh waktu lama."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.m2\\repository"
+    ],
+    "owner": "Maven",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Java libraries downloaded by Maven. Locally built ones cannot be downloaded again.",
+      "id": "Library Java unduhan Maven. Yang dibangun sendiri tidak bisa diunduh ulang."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.cargo"
+    ],
+    "owner": "Rust (Cargo)",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Rust tools and downloaded crates.",
+      "id": "Alat Rust dan crate yang diunduh."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.rustup"
+    ],
+    "owner": "Rust (rustup)",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Installed Rust toolchains. Remove them with rustup.",
+      "id": "Toolchain Rust yang terpasang. Hapus lewat rustup."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Pub\\Cache"
+    ],
+    "owner": "Dart / Flutter",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Dart packages. Manage them with dart pub cache.",
+      "id": "Paket Dart. Kelola dengan dart pub cache."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Android\\Sdk"
+    ],
+    "owner": "Android Studio",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Android SDK. Remove parts with the SDK Manager.",
+      "id": "Android SDK. Hapus bagiannya lewat SDK Manager."
+    }
+  },
+  {
+    "paths": [
+      "%USERPROFILE%\\.android\\avd"
+    ],
+    "owner": "Android emulator",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Virtual devices and their data. Delete them in Device Manager.",
+      "id": "Perangkat virtual beserta datanya. Hapus lewat Device Manager."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\VisualStudio"
+    ],
+    "owner": "Visual Studio",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Per-user Visual Studio settings, extensions and caches. The Cache tab cleans the caches only.",
+      "id": "Pengaturan, ekstensi, dan cache Visual Studio per pengguna. Tab Cache hanya membersihkan cachenya."
+    }
+  },
+  {
+    "paths": [
+      "%PROGRAMDATA%\\Microsoft\\VisualStudio\\Packages"
+    ],
+    "owner": "Visual Studio Installer",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "Installer packages used to modify and repair Visual Studio. Change it in the Visual Studio Installer.",
+      "id": "Paket installer untuk mengubah dan memperbaiki Visual Studio. Atur lewat Visual Studio Installer."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\JetBrains"
+    ],
+    "owner": "JetBrains IDEs",
+    "safeToDelete": "Careful",
+    "description": {
+      "en": "IDE caches, indexes, logs and local history.",
+      "id": "Cache, indeks, log, dan riwayat lokal IDE."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\Docker"
+    ],
+    "owner": "Docker Desktop",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Docker data, including the virtual disk with images and volumes. Clean it with docker system prune.",
+      "id": "Data Docker, termasuk disk virtual berisi image dan volume. Bersihkan dengan docker system prune."
+    }
+  },
+  {
+    "paths": [
+      "%STEAMPATH%"
+    ],
+    "owner": "Steam",
+    "safeToDelete": "No",
+    "description": {
+      "en": "The Steam client and, usually, installed games.",
+      "id": "Klien Steam dan biasanya game yang terpasang."
+    }
+  },
+  {
+    "paths": [
+      "%STEAMPATH%\\steamapps\\common"
+    ],
+    "owner": "Steam",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Installed games. Uninstall them from the Steam library.",
+      "id": "Game yang terpasang. Hapus lewat pustaka Steam."
+    }
+  },
+  {
+    "paths": [
+      "%STEAMPATH%\\steamapps\\shadercache"
+    ],
+    "owner": "Steam",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Compiled shaders. They are rebuilt, with possible stutter at first.",
+      "id": "Shader hasil kompilasi. Dibuat ulang, mungkin tersendat di awal."
+    }
+  },
+  {
+    "paths": [
+      "%STEAMPATH%\\userdata"
+    ],
+    "owner": "Steam",
+    "safeToDelete": "No",
+    "description": {
+      "en": "Per-account settings, screenshots and some save files.",
+      "id": "Pengaturan per akun, tangkapan layar, dan sebagian file save."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\NVIDIA\\DXCache"
+    ],
+    "owner": "NVIDIA driver",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "DirectX shader cache. It is rebuilt while you play.",
+      "id": "Cache shader DirectX. Dibuat ulang saat bermain."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\D3DSCache"
+    ],
+    "owner": "DirectX",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Shader cache of Direct3D applications.",
+      "id": "Cache shader aplikasi Direct3D."
+    }
+  },
+  {
+    "paths": [
+      "%LOCALAPPDATA%\\CrashDumps"
+    ],
+    "owner": "Windows Error Reporting",
+    "safeToDelete": "Yes",
+    "description": {
+      "en": "Memory snapshots of crashed applications.",
+      "id": "Rekaman memori aplikasi yang crash."
+    }
+  }
+]

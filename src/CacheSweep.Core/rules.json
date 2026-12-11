@@ -551,6 +551,146 @@
     }
   },
   {
+    "id": "vs-cache",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Visual Studio caches",
+      "id": "Cache Visual Studio"
+    },
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\VisualStudio\\*\\ComponentModelCache",
+      "%LOCALAPPDATA%\\Microsoft\\VisualStudio\\Roslyn\\Cache"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": {
+      "en": "Component and code analysis caches. Close Visual Studio first. Settings and projects are not touched.",
+      "id": "Cache komponen dan analisis kode. Tutup Visual Studio dulu. Pengaturan dan proyek tidak disentuh."
+    },
+    "consequence": {
+      "en": "Visual Studio opens a solution a little slower once.",
+      "id": "Visual Studio membuka solution sedikit lebih lama satu kali."
+    }
+  },
+  {
+    "id": "vs-packages",
+    "category": {
+      "en": "Developer",
+      "id": "Developer"
+    },
+    "name": {
+      "en": "Visual Studio installer packages",
+      "id": "Paket installer Visual Studio"
+    },
+    "paths": [
+      "%PROGRAMDATA%\\Microsoft\\VisualStudio\\Packages"
+    ],
+    "pattern": "*",
+    "safety": "ReviewOnly",
+    "action": "None",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": {
+      "en": "Packages the Visual Studio Installer keeps to modify and repair the installation.",
+      "id": "Paket yang disimpan Visual Studio Installer untuk mengubah dan memperbaiki instalasi."
+    },
+    "consequence": {
+      "en": "Remove unused workloads in the Visual Studio Installer. Deleting by hand can break repair.",
+      "id": "Hapus workload yang tidak dipakai lewat Visual Studio Installer. Menghapus manual bisa merusak fitur repair."
+    }
+  },
+  {
+    "id": "steam-web-cache",
+    "category": {
+      "en": "Games",
+      "id": "Game"
+    },
+    "name": {
+      "en": "Steam web cache",
+      "id": "Cache web Steam"
+    },
+    "paths": [
+      "%LOCALAPPDATA%\\Steam\\htmlcache\\Default\\Cache",
+      "%LOCALAPPDATA%\\Steam\\htmlcache\\Default\\Code Cache",
+      "%LOCALAPPDATA%\\Steam\\htmlcache\\Default\\GPUCache",
+      "%STEAMPATH%\\appcache\\httpcache"
+    ],
+    "pattern": "*",
+    "safety": "Safe",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": {
+      "en": "Copies of store and community pages. The sign-in is not touched.",
+      "id": "Salinan halaman toko dan komunitas. Login tidak disentuh."
+    },
+    "consequence": {
+      "en": "Store pages load a little slower on the first visit.",
+      "id": "Halaman toko dimuat sedikit lebih lama pada kunjungan pertama."
+    }
+  },
+  {
+    "id": "steam-shader-cache",
+    "category": {
+      "en": "Games",
+      "id": "Game"
+    },
+    "name": {
+      "en": "Steam shader cache",
+      "id": "Cache shader Steam"
+    },
+    "paths": [
+      "%STEAMPATH%\\steamapps\\shadercache"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": {
+      "en": "Compiled shaders of your games.",
+      "id": "Shader game yang sudah dikompilasi."
+    },
+    "consequence": {
+      "en": "Games may stutter or load longer while shaders are rebuilt.",
+      "id": "Game bisa tersendat atau memuat lebih lama selama shader dibuat ulang."
+    }
+  },
+  {
+    "id": "steam-downloads",
+    "category": {
+      "en": "Games",
+      "id": "Game"
+    },
+    "name": {
+      "en": "Steam download leftovers",
+      "id": "Sisa unduhan Steam"
+    },
+    "paths": [
+      "%STEAMPATH%\\steamapps\\downloading",
+      "%STEAMPATH%\\steamapps\\temp"
+    ],
+    "pattern": "*",
+    "safety": "Caution",
+    "action": "Delete",
+    "requiresAdmin": false,
+    "minAgeDays": 0,
+    "description": {
+      "en": "Unfinished downloads and temporary update files. Close Steam first.",
+      "id": "Unduhan yang belum selesai dan file sementara pembaruan. Tutup Steam dulu."
+    },
+    "consequence": {
+      "en": "A paused download or update starts over.",
+      "id": "Unduhan atau pembaruan yang dijeda diulang dari awal."
+    }
+  },
+  {
     "id": "android-avd",
     "category": {
       "en": "Developer",

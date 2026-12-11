@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="rules.json" LogicalName="CacheSweep.Core.rules.json" />
+    <EmbeddedResource Include="knowledge.json" LogicalName="CacheSweep.Core.knowledge.json" />
   </ItemGroup>
 
 </Project>
