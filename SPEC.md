@@ -263,6 +263,8 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - **Alasan memilih model:** model resmi dari pembuatnya, multibahasa (termasuk Indonesia), dan cukup kecil untuk laptop biasa. Qwen2.5-0.5B lebih lama; Qwen2.5-1.5B hampir dua kali ukurannya; Qwen3.5-0.8B belum punya GGUF resmi dari Qwen.
 - Model tidak dibundel di exe. Diunduh sekali setelah dialog persetujuan (ukuran, sumber, lisensi) ke `%LOCALAPPDATA%\CacheSweep\models\`, lewat file `.part`, bisa dibatalkan dan dilanjutkan, lalu diverifikasi SHA-256. Tidak cocok: dihapus. Ada tombol **Hapus model**. Unduhan ini satu-satunya akses jaringan aplikasi.
 - Prompt hanya berisi path folder, maksimal 12 nama subfolder terbesar, dan ukuran. Tidak ada nama atau isi file. Profil pengguna diganti `%USERPROFILE%`, nama pengguna di tempat lain diganti `%USERNAME%`.
+- Seluruh prompt ditulis dalam bahasa jawabannya, karena dengan instruksi berbahasa Inggris model kecil ini kembali ke Inggris. Tanda markdown dibuang dari jawaban.
+- Hasil uji dengan model asli: unduh dan verifikasi berhasil, jawaban 2-6 detik di CPU, memori puncak ±1,2 GB. Kualitas jawaban Indonesia jelas di bawah Inggris dan sering generik.
 - Model dimuat saat pertama dipakai, berjalan di thread latar, bisa dibatalkan, jawaban maksimal 180 token / 600 karakter, batas waktu 120 detik, dalam bahasa UI.
 - Jawaban AI selalu ReviewOnly, diberi label "Tebakan AI, bisa salah", hanya teks: tidak punya jalur hapus, tidak bisa mencentang, tidak disimpan, tidak pernah jadi aturan.
 - Perlu Microsoft Visual C++ Redistributable 2015-2022 (x64) di komputer pengguna; tanpanya hanya fitur AI yang gagal, dengan pesan yang jelas.

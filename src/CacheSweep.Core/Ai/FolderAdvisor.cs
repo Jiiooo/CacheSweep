@@ -57,7 +57,8 @@ public sealed partial class FolderAdvisor(IFolderExplainer explainer, TimeSpan t
         if (limit.IsCancellationRequested)
             throw new TimeoutException();
 
-        answer = Markup().Replace(answer, "").Trim();
+        // The text is shown as it is, so Markdown marks are removed too.
+        answer = Markup().Replace(answer, "").Replace("**", "").Replace("`", "").Trim();
         if (answer.Length > MaxAnswerLength)
             answer = answer[..MaxAnswerLength].TrimEnd() + "…";
 

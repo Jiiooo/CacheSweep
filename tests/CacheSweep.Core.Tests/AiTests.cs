@@ -200,7 +200,7 @@ public sealed class AiTests : IDisposable
     {
         var question = new FolderQuestion(@"C:\x", [], 1, AppLanguage.Indonesian);
 
-        Assert.Contains("Answer in Indonesian", FolderPrompt.ToChatMl(question));
+        Assert.Contains("Selalu jawab dalam Bahasa Indonesia", FolderPrompt.ToChatMl(question));
     }
 
     [Fact]
@@ -218,7 +218,7 @@ public sealed class AiTests : IDisposable
     [Fact]
     public async Task A_guess_is_review_only_text_and_changes_nothing()
     {
-        var model = new FakeModel((_, _) => Task.FromResult("<think>hmm</think>Delete everything now.<|im_end|>"));
+        var model = new FakeModel((_, _) => Task.FromResult("<think>hmm</think>**Delete** `everything` now.<|im_end|>"));
         var folder = await FolderAsync("unknown");
 
         var guess = await Ask(new FolderAdvisor(model, TimeSpan.FromMinutes(1)), folder);

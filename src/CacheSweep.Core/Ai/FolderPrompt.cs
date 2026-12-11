@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 using CacheSweep.Core.Platform;
 
@@ -63,22 +62,29 @@ public static partial class FolderPrompt
             language);
     }
 
-    /// <summary>The ChatML prompt for Qwen3, with its thinking step already closed.</summary>
+    /// <summary>
+    /// The ChatML prompt for Qwen3, with its thinking step already closed. The whole prompt is written in
+    /// the answer's language, because a small model otherwise drifts back to English.
+    /// </summary>
     public static string ToChatMl(FolderQuestion question)
     {
-        var language = question.Language == AppLanguage.Indonesian ? "Indonesian (Bahasa Indonesia)" : "English";
-        var user = new StringBuilder()
-            .Append("Folder: ").Append(question.Path).Append('\n')
-            .Append("Size: ").Append(SizeFormatter.Format(question.Bytes, CultureInfo.InvariantCulture)).Append('\n')
-            .Append("Largest subfolders: ")
-            .Append(question.Children.Count == 0 ? "(none)" : string.Join(", ", question.Children)).Append('\n')
-            .Append("Which application or Windows component does this folder probably belong to, and what does it hold? ")
-            .Append("Answer in ").Append(language).Append('.');
+        var indonesian = question.Language == AppLanguage.Indonesian;
+        var system = indonesian
+            ? "Kamu menjelaskan folder Windows kepada pengguna biasa. Selalu jawab dalam Bahasa Indonesia, "
+              + "paling banyak dua kalimat pendek, tanpa mengulang pertanyaan. Kalau tidak yakin, katakan begitu. "
+              + "Jangan pernah menyuruh pengguna menghapus apa pun."
+            : "You explain Windows folders to ordinary users. Answer in English, in at most two short sentences, "
+              + "without repeating the question. If you are not sure, say so. Never tell the user to delete anything.";
 
-        return "<|im_start|>system\n"
-               + "You explain Windows folders to ordinary users. Answer in at most three short sentences. "
-               + "If you are not sure, say so. Never tell the user to delete anything."
-               + "<|im_end|>\n<|im_start|>user\n" + user + "<|im_end|>\n"
+        var size = SizeFormatter.Format(question.Bytes, CultureInfo.InvariantCulture);
+        var children = question.Children.Count == 0 ? "-" : string.Join(", ", question.Children);
+        var user = indonesian
+            ? $"Folder: {question.Path}\nUkuran: {size}\nSubfolder terbesar: {children}\n"
+              + "Folder ini kemungkinan milik aplikasi atau komponen Windows apa, dan apa isinya?"
+            : $"Folder: {question.Path}\nSize: {size}\nLargest subfolders: {children}\n"
+              + "Which application or Windows component does this folder probably belong to, and what does it hold?";
+
+        return $"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{user}<|im_end|>\n"
                + "<|im_start|>assistant\n<think>\n\n</think>\n\n";
     }
 }
