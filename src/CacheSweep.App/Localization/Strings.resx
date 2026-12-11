@@ -181,7 +181,7 @@ Hanya unduhan ini yang memakai internet.</value>
     <value>AI tidak bisa dimuat. Pasang Microsoft Visual C++ Redistributable 2015-2022 (x64), lalu coba lagi.</value>
   </data>
   <data name="TabReport" xml:space="preserve"><value>Laporan</value></data>
-  <data name="ReportIntro" xml:space="preserve"><value>Sekali tekan: memeriksa semua aturan cache dan folder besar di profil pengguna. Tidak ada yang dihapus. Untuk membersihkan, buka tab Cache.</value></data>
+  <data name="ReportIntro" xml:space="preserve"><value>Sekali tekan: memeriksa semua aturan cache dan folder besar di profil pengguna. Membuat laporan tidak menghapus apa pun. Untuk membersihkan cache, buka tab Cache.</value></data>
   <data name="ReportCreate" xml:space="preserve"><value>Buat laporan</value></data>
   <data name="ReportReady" xml:space="preserve"><value>Belum ada laporan.</value></data>
   <data name="ReportGuessing" xml:space="preserve"><value>AI menjelaskan folder tak dikenal {0} dari {1}...</value></data>
@@ -191,4 +191,22 @@ Hanya unduhan ini yang memakai internet.</value>
   <data name="ReportConsider" xml:space="preserve"><value>Pertimbangkan dulu</value></data>
   <data name="ReportUnknown" xml:space="preserve"><value>Folder besar tak dikenal</value></data>
   <data name="ReportUnknownNote" xml:space="preserve"><value>Tidak ada saran hapus untuk folder ini. Penjelasan AI hanya tebakan.</value></data>
+  <data name="RemoveToBin" xml:space="preserve"><value>Pindahkan ke Recycle Bin</value></data>
+  <data name="RemoveChecking" xml:space="preserve"><value>Memeriksa {0}...</value></data>
+  <data name="RemoveConfirm" xml:space="preserve"><value>Pindahkan folder ini ke Recycle Bin?
+
+{0}
+{1}, {2} file
+
+Tutup dulu aplikasi pemiliknya. Aplikasi itu bisa kehilangan data atau pengaturan. Ruang disk baru kosong setelah Recycle Bin dikosongkan.</value></data>
+  <data name="RemoveDone" xml:space="preserve"><value>Dipindahkan ke Recycle Bin: {0}</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Tidak dipindahkan, mungkin ada file yang sedang dipakai. Periksa folder dan Recycle Bin: {0}</value></data>
+  <data name="RemoveBusy" xml:space="preserve"><value>Tunggu pembersihan di tab lain selesai.</value></data>
+  <data name="RemoveProtected" xml:space="preserve"><value>Tidak bisa dipindahkan: folder terlindungi.</value></data>
+  <data name="RemoveSensitive" xml:space="preserve"><value>Tidak bisa dipindahkan: berisi data penting aplikasi atau Windows.</value></data>
+  <data name="RemoveContainsLink" xml:space="preserve"><value>Tidak dipindahkan: berisi junction atau symlink.</value></data>
+  <data name="RemoveContainsGit" xml:space="preserve"><value>Tidak dipindahkan: berisi folder .git.</value></data>
+  <data name="RemovePathTooLong" xml:space="preserve"><value>Tidak dipindahkan: ada path terlalu panjang untuk Recycle Bin.</value></data>
+  <data name="RemoveUnreadable" xml:space="preserve"><value>Tidak dipindahkan: sebagian isinya tidak bisa dibaca.</value></data>
+  <data name="RemoveNoRecycleBin" xml:space="preserve"><value>Tidak dipindahkan: drive ini tidak punya Recycle Bin.</value></data>
 </root>

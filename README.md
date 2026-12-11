@@ -111,7 +111,9 @@ The **Report** tab does one read-only pass with one button: every cleanup rule, 
 - **Consider first:** Caution and review-only rules, and folders the knowledge base knows, with what you would lose.
 - **Large unknown folders:** up to 10. If the AI model is installed it describes each one, without any advice to delete. The report never downloads the model.
 
-Nothing is ticked or deleted from this tab. Clean from the Cache tab as usual.
+Creating the report changes nothing. Cleaning caches stays in the Cache tab.
+
+After reviewing an unknown folder you can press **Move to Recycle Bin** on its row. It asks for confirmation, never deletes permanently and is written to the cleanup log. It works only inside your user profile and is disabled for protected folders (Documents, Videos and the like), browser, Windows and key folders such as `.ssh`, and refused for folders that contain `.git` or links. Disk space is freed when you empty the Recycle Bin.
 
 ## Local AI (optional)
 

@@ -285,7 +285,8 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 **Tahap 7: laporan otomatis** (disetujui pemilik, selesai)
 - Tab **Laporan**: satu tombol memeriksa semua aturan lalu folder di `%USERPROFILE%` (ukuran 500 MB ke atas). Hanya baca.
 - Tiga daftar: **Disarankan dibersihkan** (hanya aturan `Safe` yang bisa dicentang), **Pertimbangkan dulu** (aturan lain selain `Info`, dan folder basis pengetahuan yang `Yes` atau `Careful`), **Folder besar tak dikenal** (maksimal 10, `Reporting/ReportFolders.cs`).
-- AI menjelaskan folder tak dikenal secara otomatis kalau modelnya sudah terpasang; tidak pernah mengunduh sendiri. **Saran hapus tidak pernah datang dari AI**, dan tab ini tidak punya jalur hapus.
+- AI menjelaskan folder tak dikenal secara otomatis kalau modelnya sudah terpasang; tidak pernah mengunduh sendiri. **Saran hapus tidak pernah datang dari AI**, dan membuat laporan tidak mengubah apa pun.
+- **Pindahkan ke Recycle Bin** (disetujui pemilik) hanya di baris folder tak dikenal. Ini pengecualian yang disengaja untuk aturan 1 di bagian 5: satu folder per klik, dengan dialog konfirmasi berisi path dan ukuran, tidak pernah permanen, dan dicatat di log. Pemicunya selalu klik pengguna, tidak pernah AI. Logikanya di `Reporting/FolderRemover.cs`: hanya di dalam `%USERPROFILE%`, daftar larangan tetap berlaku, ditambah daftar data sensitif (Microsoft, Packages, data browser, CacheSweep, Docker, WSL, `.ssh`, `.gnupg`, `.aws`, `.azure`, `.kube`, Downloads) beserta induknya. Ditolak kalau berisi `.git` atau link, ada path terlalu panjang, tidak terbaca, atau drive tanpa Recycle Bin. Diperiksa ulang tepat sebelum dipindahkan.
 
 ## 9. Di luar cakupan v1
 

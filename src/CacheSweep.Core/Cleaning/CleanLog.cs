@@ -10,6 +10,17 @@ public static class CleanLog
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
         "CacheSweep", "logs");
 
+    /// <summary>One folder the user moved to the Recycle Bin from the report.</summary>
+    public static void WriteMove(
+        string folder, long files, long bytes, bool moved, string directory, DateTimeOffset time)
+    {
+        var culture = CultureInfo.InvariantCulture;
+        Directory.CreateDirectory(directory);
+        File.AppendAllText(Path.Combine(directory, $"cachesweep-{time.ToString("yyyy-MM-dd", culture)}.log"),
+            string.Create(culture,
+                $"{time:yyyy-MM-dd HH:mm:ss zzz} report folder {(moved ? "moved to Recycle Bin" : "not moved")}: {folder} ({files} files, {bytes} bytes){Environment.NewLine}"));
+    }
+
     /// <returns>The path of the log file.</returns>
     public static string Write(CleanReport report, string directory, DateTimeOffset time)
     {

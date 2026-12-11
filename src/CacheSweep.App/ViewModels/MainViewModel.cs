@@ -9,6 +9,7 @@ using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Exploring;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Projects;
+using CacheSweep.Core.Reporting;
 using CacheSweep.Core.Rules;
 using CacheSweep.Core.Scanning;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -43,7 +44,10 @@ public sealed partial class MainViewModel : ObservableObject
             ? Text.Format("RulesWarning", string.Join("; ", _rules.Warnings.Select(Describe)))
             : Text.Get("Ready"));
 
-        Report = new ReportViewModel(_scanner, new FolderExplorer(fileSystem), expander, guard, _rules.Rules, Explorer.Ai);
+        Report = new ReportViewModel(_scanner, new FolderExplorer(fileSystem), expander, guard, _rules.Rules, Explorer.Ai,
+            new FolderRemover(fileSystem, recycleBin, guard,
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
+            () => IsCleaning || Projects!.IsMoving);
 
         RefreshDisk();
         UpdateSelectedTotal();

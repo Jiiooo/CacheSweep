@@ -60,9 +60,14 @@
                                     <Button DockPanel.Dock="Right" Content="{loc:Loc OpenFolder}" Padding="8,0" Margin="8,0,0,0"
                                             Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding Path}" />
+                                    <Button DockPanel.Dock="Right" Content="{loc:Loc RemoveToBin}" Padding="8,0" Margin="8,0,0,0"
+                                            Command="{Binding DataContext.MoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
+                                <TextBlock Text="{Binding BlockText}" TextWrapping="Wrap" Foreground="#B26B00"
+                                           Visibility="{Binding BlockText, Converter={StaticResource NullToCollapsed}}" />
                                 <StackPanel Visibility="{Binding AiText, Converter={StaticResource NullToCollapsed}}">
                                     <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding AiText}" TextWrapping="Wrap" />

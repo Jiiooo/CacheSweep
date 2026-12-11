@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows;
 using CacheSweep.App.Localization;
 using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Exploring;
@@ -31,6 +32,8 @@ public sealed partial class ReportViewModel : ObservableObject
     private readonly PathExpander _expander;
     private readonly PathGuard _guard;
     private readonly IReadOnlyList<CleanupRule> _rules;
+    private readonly FolderRemover _remover;
+    private readonly Func<bool> _otherRemovalRunning;
 
     // The data of the last report, so it can be worded again in another language.
     private List<RuleItemViewModel> _items = [];
@@ -39,8 +42,10 @@ public sealed partial class ReportViewModel : ObservableObject
     private Func<string> _status = () => Text.Get("ReportReady");
 
     public ReportViewModel(Scanner scanner, FolderExplorer explorer, PathExpander expander, PathGuard guard,
-        IReadOnlyList<CleanupRule> rules, AiViewModel ai)
+        IReadOnlyList<CleanupRule> rules, AiViewModel ai, FolderRemover remover, Func<bool> otherRemovalRunning)
     {
+        _remover = remover;
+        _otherRemovalRunning = otherRemovalRunning;
         _scanner = scanner;
         _explorer = explorer;
         _expander = expander;
@@ -62,8 +67,12 @@ public sealed partial class ReportViewModel : ObservableObject
     [ObservableProperty] private bool _hasReport;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand), nameof(MoveCommand))]
     private bool _isRunning;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand), nameof(MoveCommand))]
+    private bool _isMoving;
 
     private void SetStatus(Func<string> status)
     {
@@ -86,7 +95,7 @@ public sealed partial class ReportViewModel : ObservableObject
             row.Refresh();
     }
 
-    private bool CanCreate() => !IsRunning;
+    private bool CanCreate() => !IsRunning && !IsMoving;
 
     [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanCreate))]
     private async Task CreateAsync(CancellationToken cancellationToken)
@@ -128,7 +137,10 @@ public sealed partial class ReportViewModel : ObservableObject
                 .ToList();
             _known = folders.Known;
             foreach (var folder in folders.Unknown)
-                Unknown.Add(new FolderRowViewModel(folder, null, root.Bytes, Ai));
+                Unknown.Add(new FolderRowViewModel(folder, null, root.Bytes, Ai)
+                {
+                    Block = _remover.CheckPath(folder.Path)
+                });
             Fill();
             HasReport = true;
 
@@ -202,6 +214,55 @@ public sealed partial class ReportViewModel : ObservableObject
 
         return new ReportLine(item.Name, item.SizeText, detail,
             item.Paths.FirstOrDefault(Directory.Exists));
+    }
+
+    private bool CanMove(FolderRowViewModel? row) => !IsRunning && !IsMoving && row is { CanMove: true };
+
+    // Only ever started by the button on a row: never by the scan or by what the AI said.
+    [RelayCommand(CanExecute = nameof(CanMove))]
+    private async Task MoveAsync(FolderRowViewModel row)
+    {
+        if (_otherRemovalRunning())
+        {
+            SetStatus(() => Text.Get("RemoveBusy"));
+            return;
+        }
+
+        IsMoving = true;
+        try
+        {
+            SetStatus(() => Text.Format("RemoveChecking", row.Path));
+            var check = await Task.Run(() => _remover.Check(row.Path));
+            if (check.Block != FolderBlock.None)
+            {
+                SetStatus(() => $"{row.Path}: {Text.Get("Remove" + check.Block)}");
+                return;
+            }
+
+            var question = Text.Format("RemoveConfirm",
+                row.Path, Size(check.Bytes), check.FileCount.ToString("N0", Text.Culture));
+            if (MessageBox.Show(question, "CacheSweep", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                    MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                SetStatus(() => Text.Get("ReportDone"));
+                return;
+            }
+
+            var moved = await Task.Run(() => _remover.Move(row.Path));
+            if (moved)
+                Unknown.Remove(row);
+            SetStatus(() => Text.Format(moved ? "RemoveDone" : "RemoveFailed", row.Path));
+            CleanLog.WriteMove(row.Path, check.FileCount, check.Bytes, moved, CleanLog.DefaultDirectory,
+                DateTimeOffset.Now);
+        }
+        catch (Exception ex)
+        {
+            SetStatus(() => Text.Format("CleanFailed", ex.Message));
+        }
+        finally
+        {
+            IsMoving = false;
+        }
     }
 
     [RelayCommand]

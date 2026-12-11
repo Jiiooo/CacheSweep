@@ -181,7 +181,7 @@ This download is the only use of the internet.</value>
     <value>The AI could not load. Install the Microsoft Visual C++ Redistributable 2015-2022 (x64), then try again.</value>
   </data>
   <data name="TabReport" xml:space="preserve"><value>Report</value></data>
-  <data name="ReportIntro" xml:space="preserve"><value>One press checks every cache rule and the large folders in your user profile. Nothing is deleted. To clean, use the Cache tab.</value></data>
+  <data name="ReportIntro" xml:space="preserve"><value>One press checks every cache rule and the large folders in your user profile. Creating the report deletes nothing. To clean caches, use the Cache tab.</value></data>
   <data name="ReportCreate" xml:space="preserve"><value>Create report</value></data>
   <data name="ReportReady" xml:space="preserve"><value>No report yet.</value></data>
   <data name="ReportGuessing" xml:space="preserve"><value>The AI is describing unknown folder {0} of {1}...</value></data>
@@ -191,4 +191,22 @@ This download is the only use of the internet.</value>
   <data name="ReportConsider" xml:space="preserve"><value>Consider first</value></data>
   <data name="ReportUnknown" xml:space="preserve"><value>Large unknown folders</value></data>
   <data name="ReportUnknownNote" xml:space="preserve"><value>There is no advice to delete these. The AI text is only a guess.</value></data>
+  <data name="RemoveToBin" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="RemoveChecking" xml:space="preserve"><value>Checking {0}...</value></data>
+  <data name="RemoveConfirm" xml:space="preserve"><value>Move this folder to the Recycle Bin?
+
+{0}
+{1}, {2} files
+
+Close the program that owns it first. That program may lose data or settings. Disk space is freed only when the Recycle Bin is emptied.</value></data>
+  <data name="RemoveDone" xml:space="preserve"><value>Moved to the Recycle Bin: {0}</value></data>
+  <data name="RemoveFailed" xml:space="preserve"><value>Not moved, a file may be in use. Check the folder and the Recycle Bin: {0}</value></data>
+  <data name="RemoveBusy" xml:space="preserve"><value>Wait for the cleanup in the other tab to finish.</value></data>
+  <data name="RemoveProtected" xml:space="preserve"><value>Cannot be moved: protected folder.</value></data>
+  <data name="RemoveSensitive" xml:space="preserve"><value>Cannot be moved: holds important app or Windows data.</value></data>
+  <data name="RemoveContainsLink" xml:space="preserve"><value>Not moved: contains a junction or symlink.</value></data>
+  <data name="RemoveContainsGit" xml:space="preserve"><value>Not moved: contains a .git folder.</value></data>
+  <data name="RemovePathTooLong" xml:space="preserve"><value>Not moved: some paths are too long for the Recycle Bin.</value></data>
+  <data name="RemoveUnreadable" xml:space="preserve"><value>Not moved: part of it cannot be read.</value></data>
+  <data name="RemoveNoRecycleBin" xml:space="preserve"><value>Not moved: this drive has no Recycle Bin.</value></data>
 </root>

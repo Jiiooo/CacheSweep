@@ -2,6 +2,7 @@ using CacheSweep.App.Localization;
 using CacheSweep.Core.Exploring;
 using CacheSweep.Core.Knowledge;
 using CacheSweep.Core.Platform;
+using CacheSweep.Core.Reporting;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace CacheSweep.App.ViewModels;
@@ -17,6 +18,11 @@ public sealed class FolderRowViewModel(FolderNode node, KnownFolder? known, long
     public double Percent => parentBytes > 0 ? 100.0 * node.Bytes / parentBytes : 0;
 
     public KnownFolder? Known => known;
+
+    /// <summary>Set by the report, the only place that can move a folder.</summary>
+    public FolderBlock Block { get; init; }
+    public bool CanMove => Block == FolderBlock.None;
+    public string? BlockText => CanMove ? null : Text.Get("Remove" + Block);
     public bool IsKnown => known is not null;
     public bool CanAskAi => known is null;
 
