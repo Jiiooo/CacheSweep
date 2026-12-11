@@ -16,6 +16,15 @@ The user interface is available in **English and Indonesian**. Built with C#, .N
 
 Get `CacheSweep.exe` from the [Releases](https://github.com/Jiiooo/CacheSweep/releases) page. It is a single self-contained file for 64-bit Windows 10 and 11, with nothing to install. The executable is not code-signed, so Windows SmartScreen may warn you the first time you run it.
 
+### "Windows protected your PC"
+
+The first time you run `CacheSweep.exe`, Windows may show a blue SmartScreen screen titled **Windows protected your PC**. This happens because the executable has no paid code-signing certificate and has not been downloaded many times yet. It does not mean a virus was found.
+
+1. Click **More info**.
+2. Check that the app name is `CacheSweep.exe`, then click **Run anyway**.
+
+Windows remembers the choice, so the warning does not come back for the same file. If you would rather not trust a prebuilt binary, build it yourself from source (see [Build, test, publish](#build-test-publish)).
+
 ## Features
 
 - **Scan** is read-only and cancellable, and shows the size and file count of every location it finds.
