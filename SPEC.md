@@ -30,8 +30,11 @@ CacheSweep/
       Rules/            model aturan + pemuat rules.json
       Scanning/         Scanner, hasil scan, hitung ukuran
       Cleaning/         Cleaner, laporan hasil pembersihan
+      Exploring/        penjelajah folder terbesar (hanya baca)
+      Knowledge/        pemuat knowledge.json
       Platform/         P/Invoke (Recycle Bin, cek Admin), path expander
       rules.json        daftar aturan bawaan (EmbeddedResource)
+      knowledge.json    penjelasan folder terkenal (EmbeddedResource)
     CacheSweep.App/           WPF, target net8.0-windows
       Views/ ViewModels/ Converters/ Assets/
       app.manifest      requestedExecutionLevel = asInvoker
@@ -62,7 +65,7 @@ Semua lokasi yang dideteksi didefinisikan di `rules.json`, bukan di kode. Penggu
 ```
 
 - `category`, `name`, `description`, `consequence`: objek per bahasa (`en`, `id`) atau string biasa. String biasa dipakai untuk kedua bahasa, jadi `rules.user.json` format lama tetap bisa dimuat. Bahasa yang tidak ada diganti dengan bahasa yang lain (Inggris lebih dulu). Semua aturan bawaan wajib punya keduanya.
-- `paths`: boleh memakai variabel lingkungan (`%TEMP%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%USERPROFILE%`, `%WINDIR%`, `%PROGRAMDATA%`, `%SystemDrive%`) dan wildcard satu tingkat folder (`*`), misalnya `...\User Data\*\Cache`.
+- `paths`: boleh memakai variabel lingkungan (`%TEMP%`, `%LOCALAPPDATA%`, `%APPDATA%`, `%USERPROFILE%`, `%WINDIR%`, `%PROGRAMDATA%`, `%SystemDrive%`, serta `%STEAMPATH%` dari registry) dan wildcard satu tingkat folder (`*`), misalnya `...\User Data\*\Cache`.
 - `safety`: `Safe` (🟢), `Caution` (🟡), `ReviewOnly` (🔴, tidak pernah dihapus aplikasi), `Info` (ℹ️, hanya ditampilkan).
 - `action`: `Delete` (hapus isi folder, folder itu sendiri tetap ada), `RecycleBin` (pindahkan ke Recycle Bin), `EmptyRecycleBin`, `None`.
 - `keepNewest`: dari path yang cocok, sisakan N versi terbaru (dibandingkan dari nomor versi di nama folder). Folder tanpa nomor versi tidak pernah disentuh.
@@ -88,6 +91,9 @@ Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimas
 | wer-user | `%LOCALAPPDATA%\Microsoft\Windows\WER\ReportArchive`, `ReportQueue` | |
 | thumbcache | `%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache_*.db` | Biasanya terkunci Explorer, jadi dilewati. Itu normal. |
 
+| vs-cache | `%LOCALAPPDATA%\Microsoft\VisualStudio\*\ComponentModelCache`, `...\VisualStudio\Roslyn\Cache` | |
+| steam-web-cache | `%LOCALAPPDATA%\Steam\htmlcache\Default\{Cache, Code Cache, GPUCache}`, `%STEAMPATH%\appcache\httpcache` | Cookie dan login Steam tidak disentuh |
+
 ### 🟡 Caution
 | id | Lokasi | Admin | Catatan |
 |---|---|---|---|
@@ -103,6 +109,11 @@ Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimas
 | gradle-cache | `%USERPROFILE%\.gradle\caches` | tidak | Build Android berikutnya jauh lebih lama |
 | gradle-dists | `%USERPROFILE%\.gradle\wrapper\dists\*` | tidak | **Simpan versi terbaru**, hapus sisanya (`keepNewest: 1`) |
 
+| steam-shader-cache | `%STEAMPATH%\steamapps\shadercache` | tidak | |
+| steam-downloads | `%STEAMPATH%\steamapps\downloading`, `temp` | tidak | |
+
+`%STEAMPATH%` bukan variabel lingkungan: nilainya dibaca dari registry `HKCU\Software\Valve\Steam\SteamPath`. Hanya library utama yang diperiksa, bukan library tambahan. Kalau Steam terpasang di Program Files, daftar larangan menolak penghapusan di sana; item ditampilkan tetapi tidak bisa dicentang.
+
 ### 🔴 ReviewOnly (hanya dilaporkan, tombol "Buka folder")
 | id | Lokasi | Catatan |
 |---|---|---|
@@ -110,6 +121,7 @@ Path yang ditandai *(cek)* harus diverifikasi ada di Windows 10/11 sebelum dimas
 | android-images | `%LOCALAPPDATA%\Android\Sdk\system-images\*\*\*` | Sarankan hapus lewat SDK Manager |
 | pub-cache | `%LOCALAPPDATA%\Pub\Cache` | Cache Flutter/Dart |
 | windows-old | `%SystemDrive%\Windows.old` | Sarankan Settings → Storage → Temporary files |
+| vs-packages | `%PROGRAMDATA%\Microsoft\VisualStudio\Packages` | Atur lewat Visual Studio Installer |
 | downloads | `%USERPROFILE%\Downloads` | Tampilkan ukuran dan 10 file terbesar |
 
 ### ℹ️ Info
@@ -168,7 +180,7 @@ Keputusan desain (tabel di atas ada di kode, `Projects/ProjectLayout.cs`, bukan 
 
 ## 7. Tampilan (WPF)
 
-Satu jendela utama dengan dua tab, **Cache** (gambar di bawah) dan **Proyek lama**. Ukuran disk tampil di atas kedua tab.
+Satu jendela utama dengan tiga tab, **Cache** (gambar di bawah), **Proyek lama**, dan **Folder terbesar**. Ukuran disk tampil di atas semua tab.
 
 ```text
 ┌ CacheSweep ────────────────────────────── [EN] [☀/☾] ┐
@@ -225,12 +237,12 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - README bahasa Inggris: deskripsi, screenshot terang dan gelap, GIF demo, cara build, daftar yang dideteksi, catatan keamanan.
 - GitHub Release dengan `CacheSweep.exe`.
 
-**Rencana lanjutan (belum diputuskan, jangan dikerjakan sebelum pemilik setuju)**
+**Tahap 5 (v1.2): tanpa AI** (disetujui pemilik, selesai)
+- Tab **Folder terbesar**: pilih drive atau folder, tampilkan subfolder diurutkan dari yang terbesar, bisa masuk ke dalamnya. Hanya baca, satu-satunya aksi "Buka folder". Reparse point tidak diikuti dan tidak dihitung. Logikanya di `CacheSweep.Core/Exploring` lewat `IFileSystem`. Seluruh pohon folder disimpan, jadi drill-down tidak memindai ulang. Folder yang tidak bisa dibaca dihitung dan dilaporkan. Hard link (misalnya WinSxS) terhitung lebih dari sekali.
+- Basis pengetahuan `knowledge.json` (ditulis sendiri, bukan disalin dari proyek GPL seperti BleachBit): `paths` (sintaks sama dengan aturan), `owner`, `safeToDelete` (`Yes`, `Careful`, `No`), `description` EN/ID. Cocok hanya untuk folder yang persis sama. Isinya cuma penjelasan dan tidak pernah memicu penghapusan.
+- Aturan tambahan (path diperiksa di mesin pengembangan): Visual Studio dan Steam, lihat bagian 4. **Belum dimasukkan** karena path-nya tidak ada di mesin: Docker/WSL (`.vhdx`) dan cache JetBrains.
 
-*Tahap 5 (v1.2): tanpa AI*
-- Penjelajah folder terbesar: pilih drive/folder, tampilkan subfolder terbesar. Hanya baca, aksinya "Buka folder".
-- Basis pengetahuan folder terkenal (`knowledge.json`, ditulis sendiri, bukan disalin dari proyek GPL seperti BleachBit): path pola → pemilik, penjelasan EN/ID, apakah aman dihapus.
-- Aturan tambahan setelah path-nya diperiksa di Windows: Docker/WSL (`.vhdx`, ReviewOnly), Visual Studio, JetBrains, Steam.
+**Rencana lanjutan (belum diputuskan, jangan dikerjakan sebelum pemilik setuju)**
 
 *Tahap 6 (v1.3): AI lokal tertanam*
 - Menjelaskan folder yang tidak dikenal basis pengetahuan. Basis pengetahuan selalu dicek dulu; AI hanya cadangan.

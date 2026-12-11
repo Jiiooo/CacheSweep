@@ -31,6 +31,7 @@ Windows remembers the choice, so the warning does not come back for the same fil
 - Results are grouped by category, sorted by size, and rated by safety level.
 - **Clean** removes only what you ticked, after a confirmation that states the total size. A summary then shows what was freed, what was skipped, and the free space before and after.
 - **Old projects** tab: finds regenerable build folders in projects you have not touched for a while and moves them to the Recycle Bin.
+- **Largest folders** tab: pick a drive or folder and see its subfolders sorted by size, with drill-down (double-click or Enter, Backspace goes up). Well-known folders show which program owns them, what they are and whether deleting them is a good idea. This tab only reads; its single action is **Open folder**.
 - Items that need Administrator rights are marked with a shield, with a button to restart the app elevated.
 - Light and dark theme that follows Windows, with a toggle.
 - English and Indonesian. It starts in Indonesian when the Windows display language is Indonesian and in English otherwise. The **EN / ID** button next to the theme button switches instantly and is remembered in `%LOCALAPPDATA%\CacheSweep\settings.json`. Numbers and sizes follow the language (`12.4 GB` or `12,4 GB`). The Yes/No buttons of the Windows confirmation dialog stay in the Windows language.
@@ -50,6 +51,8 @@ Locations that do not exist on your machine are simply not listed.
 | Mozilla Firefox cache | `cache2` of each profile |
 | Discord cache | `%APPDATA%\discord` cache folders |
 | Visual Studio Code cache | `%APPDATA%\Code` cache folders |
+| Visual Studio caches | `ComponentModelCache`, `Roslyn\Cache` |
+| Steam web cache | cache folders of the Steam browser (sign-in is kept) |
 | Application crash dumps | `%LOCALAPPDATA%\CrashDumps` |
 | Windows error reports (user) | `%LOCALAPPDATA%\Microsoft\Windows\WER` |
 | Explorer thumbnail cache | `thumbcache_*.db` (usually in use, so skipped) |
@@ -62,6 +65,8 @@ Locations that do not exist on your machine are simply not listed.
 | Windows Update downloads | `%WINDIR%\SoftwareDistribution\Download` | yes |
 | Delivery Optimization cache | `%WINDIR%\ServiceProfiles\NetworkService\...` | yes |
 | Windows error reports (system) | `%PROGRAMDATA%\Microsoft\Windows\WER` | yes |
+| Steam shader cache | `steamapps\shadercache` | no |
+| Steam download leftovers | `steamapps\downloading`, `steamapps\temp` | no |
 | Recycle Bin (all drives) | | no |
 | npm cache | `%LOCALAPPDATA%\npm-cache` | no |
 | Yarn cache | `%LOCALAPPDATA%\Yarn\Cache` | no |
@@ -72,7 +77,9 @@ Locations that do not exist on your machine are simply not listed.
 
 ### Review only (reported, never deleted)
 
-Android emulators, Android system images, Flutter/Dart pub cache, `Windows.old`, and your Downloads folder (with its ten largest files).
+Android emulators, Android system images, Flutter/Dart pub cache, Visual Studio installer packages, `Windows.old`, and your Downloads folder (with its ten largest files).
+
+Steam is located through its registry entry, so it works on any drive. Only the main library is checked. If Steam is installed under Program Files, its items are shown but cannot be ticked, because that folder is on the deny list.
 
 ### Info (shown for reference)
 
@@ -90,6 +97,10 @@ You choose one or more root folders. A folder is offered only if its marker file
 | `build`, `.gradle` | `build.gradle`, `build.gradle.kts`, `settings.gradle*` |
 | `dist`, `.next`, `.astro` | `package.json` |
 | `__pycache__`, `.venv` | `*.py`, `requirements.txt`, `pyproject.toml` |
+
+## Folder knowledge base
+
+The explanations in the Largest folders tab come from [knowledge.json](src/CacheSweep.Core/knowledge.json), written for this project. It is information only and never causes anything to be deleted. Sizes in that tab skip junctions and symlinks; folders that cannot be read are counted and reported, and hard-linked files (as in `WinSxS`) are counted more than once.
 
 ## Safety levels
 
@@ -140,7 +151,7 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 
 | Path | Content |
 |---|---|
-| `src/CacheSweep.Core` | Rules, scanner, cleaner and safety guard, without any UI dependency |
+| `src/CacheSweep.Core` | Rules, scanner, cleaner, folder explorer, knowledge base and safety guard, without any UI dependency |
 | `src/CacheSweep.App` | WPF interface (MVVM) |
 | `tests/CacheSweep.Core.Tests` | xUnit tests that run in temporary sandbox folders |
 
@@ -176,7 +187,7 @@ If a language is missing, the other one is shown.
 
 | Field | Meaning |
 |---|---|
-| `paths` | Absolute paths. Environment variables are allowed, and `*` matches within one folder level. |
+| `paths` | Absolute paths. Environment variables (and `%STEAMPATH%`) are allowed, and `*` matches within one folder level. |
 | `pattern` | Filter for file names inside the target folder. |
 | `safety` | `Safe`, `Caution`, `ReviewOnly` (the default) or `Info`. |
 | `action` | `Delete` (empties the folder, keeps the folder), `RecycleBin`, `EmptyRecycleBin` or `None` (the default). `ReviewOnly` and `Info` are always `None`. |
