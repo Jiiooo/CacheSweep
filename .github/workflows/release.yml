@@ -1,0 +1,97 @@
+name: Release
+
+# Pushing a tag such as v1.5.0 builds, tests and publishes CacheSweep.exe as a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      # Signing is optional: it runs only when the SignPath token secret exists (see README, "Code signing").
+      HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build --configuration Release --nologo
+
+      - name: Test (Core and App)
+        run: dotnet test --configuration Release --no-build --nologo
+
+      # Also checks that the llama.cpp libraries load from the single-file exe. A runner without
+      # vulkan-1.dll only checks the CPU libraries; the script says so.
+      - name: Publish CacheSweep.exe
+        shell: pwsh
+        run: ./build/publish.ps1
+
+      - name: Upload the unsigned exe for signing
+        if: env.HAS_SIGNPATH == 'true'
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: CacheSweep-unsigned
+          path: publish/CacheSweep.exe
+
+      - name: Sign with SignPath
+        if: env.HAS_SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the signed exe
+        if: env.HAS_SIGNPATH == 'true'
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem signed -Recurse -Filter CacheSweep.exe | Select-Object -First 1
+          if (-not $signed) { throw 'SignPath returned no CacheSweep.exe.' }
+          $signature = Get-AuthenticodeSignature $signed.FullName
+          if ($signature.Status -ne 'Valid') { throw "The signature is $($signature.Status): $($signature.StatusMessage)" }
+          Copy-Item $signed.FullName publish/CacheSweep.exe -Force
+          "Signed by: $($signature.SignerCertificate.Subject)"
+
+      - name: Note that signing was skipped
+        if: env.HAS_SIGNPATH != 'true'
+        shell: pwsh
+        run: Write-Output '::notice title=Not signed::The SIGNPATH_API_TOKEN secret is not set, so CacheSweep.exe is published unsigned.'
+
+      # The hash is taken last, so it is the hash of the file that is attached to the release.
+      - name: Create the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $exe = Resolve-Path publish/CacheSweep.exe
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $signed = (Get-AuthenticodeSignature $exe).Status -eq 'Valid'
+          $notes = @(
+            "CacheSweep $env:TAG for 64-bit Windows 10 and 11. Built and tested by GitHub Actions from this tag.",
+            "",
+            "SHA-256 of CacheSweep.exe:",
+            "",
+            '```',
+            "$hash  CacheSweep.exe",
+            '```',
+            "",
+            "Check it in PowerShell: ``(Get-FileHash .\CacheSweep.exe).Hash``",
+            "",
+            $(if ($signed) { 'The executable is code-signed.' } else { 'The executable is not code-signed, so Windows SmartScreen may warn the first time.' })
+          ) -join "`n"
+          Set-Content release-notes.md $notes -Encoding utf8
+          gh release create $env:TAG $exe.Path --title "CacheSweep $env:TAG" --notes-file release-notes.md --verify-tag
