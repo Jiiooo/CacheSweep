@@ -184,7 +184,7 @@ Keputusan desain (tabel di atas ada di kode, `Projects/ProjectLayout.cs`, bukan 
 
 ## 7. Tampilan (WPF)
 
-Satu jendela utama dengan empat tab, **Cache** (gambar di bawah), **Proyek lama**, **Folder terbesar**, dan **Laporan** (Tahap 7). Ukuran disk tampil di atas semua tab.
+Satu jendela utama dengan lima tab, **Cache** (gambar di bawah), **Proyek lama**, **Folder terbesar**, **Laporan** (Tahap 7), dan **Riwayat** (Tahap 8). Ukuran disk tampil di atas semua tab.
 
 ```text
 ┌ CacheSweep ────────────────────────────── [EN] [☀/☾] ┐
@@ -287,6 +287,12 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Tiga daftar: **Disarankan dibersihkan** (hanya aturan `Safe` yang bisa dicentang), **Pertimbangkan dulu** (aturan lain selain `Info`, dan folder basis pengetahuan yang `Yes` atau `Careful`), **Folder besar tak dikenal** (maksimal 10, `Reporting/ReportFolders.cs`).
 - AI menjelaskan folder tak dikenal secara otomatis kalau modelnya sudah terpasang; tidak pernah mengunduh sendiri. **Saran hapus tidak pernah datang dari AI**, dan membuat laporan tidak mengubah apa pun.
 - **Pindahkan ke Recycle Bin** (disetujui pemilik) hanya di baris folder tak dikenal. Ini pengecualian yang disengaja untuk aturan 1 di bagian 5: satu folder per klik, dengan dialog konfirmasi berisi path dan ukuran, tidak pernah permanen, dan dicatat di log. Pemicunya selalu klik pengguna, tidak pernah AI. Logikanya di `Reporting/FolderRemover.cs`: hanya di dalam `%USERPROFILE%`, daftar larangan tetap berlaku, ditambah daftar data sensitif (Microsoft, Packages, data browser, CacheSweep, Docker, WSL, `.ssh`, `.gnupg`, `.aws`, `.azure`, `.kube`, Downloads) beserta induknya. Ditolak kalau berisi `.git` atau link, ada path terlalu panjang, tidak terbaca, atau drive tanpa Recycle Bin. Diperiksa ulang tepat sebelum dipindahkan.
+
+**Tahap 8: riwayat pembersihan** (disetujui pemilik)
+- Tab **Riwayat**, hanya baca: tabel tanggal, aksi (Bersihkan / Proyek lama / Recycle Bin), target, jumlah file, ukuran yang dibebaskan, dan hasil; total "bulan ini" dan "sepanjang waktu"; tombol **Buka folder log**. Dimuat ulang setiap tab ditampilkan.
+- Sumbernya log teks yang sudah ada (bagian 5 aturan 7), jadi tidak ada format log baru dan log versi lama tetap terbaca. Parser ada di `CacheSweep.Core/Cleaning/CleanHistory.cs`: baris tajuk `cleanup finished|cancelled`, baris per aturan (`old-project <path>` berarti proyek lama), dan baris `report folder moved to Recycle Bin|not moved`. Baris yang tidak cocok dilewati, begitu juga baris aturan yang tajuknya tidak sah, sehingga log rusak tidak menghentikan sisanya.
+- "Berhasil" = proses tidak dibatalkan (pembersihan) atau folder benar-benar dipindahkan. Folder yang gagal dipindahkan dihitung 0 byte. Isi Recycle Bin dihitung sebagai dibebaskan saat dipindahkan, padahal ruang baru kembali setelah bin dikosongkan; ini dicatat di README.
+- Bulan ini = bulan kalender sekarang. Tes memakai file log di sandbox, termasuk baris rusak.
 
 ## 9. Di luar cakupan v1
 

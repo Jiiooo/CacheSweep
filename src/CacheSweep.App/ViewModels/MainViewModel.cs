@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -48,6 +48,8 @@ public sealed partial class MainViewModel : ObservableObject
             new FolderRemover(fileSystem, recycleBin, guard,
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
             () => IsCleaning || Projects!.IsMoving);
+
+        History = new HistoryViewModel(CleanLog.DefaultDirectory, () => DateTimeOffset.Now, ExplorerViewModel.Open);
 
         RefreshDisk();
         UpdateSelectedTotal();
@@ -101,11 +103,13 @@ public sealed partial class MainViewModel : ObservableObject
         Projects.Refresh();
         Explorer.Refresh();
         Report.Refresh();
+        History.Refresh();
     }
 
     public ProjectsViewModel Projects { get; }
     public ExplorerViewModel Explorer { get; }
     public ReportViewModel Report { get; }
+    public HistoryViewModel History { get; }
     public ObservableCollection<RuleItemViewModel> Items { get; } = [];
 
     [ObservableProperty] private RuleItemViewModel? _selectedItem;

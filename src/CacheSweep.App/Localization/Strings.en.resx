@@ -209,4 +209,22 @@ Close the program that owns it first. That program may lose data or settings. Di
   <data name="RemovePathTooLong" xml:space="preserve"><value>Not moved: some paths are too long for the Recycle Bin.</value></data>
   <data name="RemoveUnreadable" xml:space="preserve"><value>Not moved: part of it cannot be read.</value></data>
   <data name="RemoveNoRecycleBin" xml:space="preserve"><value>Not moved: this drive has no Recycle Bin.</value></data>
+  <data name="TabHistory" xml:space="preserve"><value>History</value></data>
+  <data name="HistoryIntro" xml:space="preserve"><value>Everything CacheSweep has cleaned or moved, read from the log files. Read-only.</value></data>
+  <data name="HistoryColDate" xml:space="preserve"><value>Date</value></data>
+  <data name="HistoryColAction" xml:space="preserve"><value>Action</value></data>
+  <data name="HistoryColTarget" xml:space="preserve"><value>Target</value></data>
+  <data name="HistoryColFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="HistoryColFreed" xml:space="preserve"><value>Freed</value></data>
+  <data name="HistoryColResult" xml:space="preserve"><value>Result</value></data>
+  <data name="HistoryKindClean" xml:space="preserve"><value>Clean</value></data>
+  <data name="HistoryKindOldProject" xml:space="preserve"><value>Old project</value></data>
+  <data name="HistoryKindMove" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="HistoryOk" xml:space="preserve"><value>Done</value></data>
+  <data name="HistoryFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="HistoryMonth" xml:space="preserve"><value>This month you freed {0}.</value></data>
+  <data name="HistoryAll" xml:space="preserve"><value>In total you freed {0} ({1} actions).</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>Nothing in the log yet. Clean something and it will show up here.</value></data>
+  <data name="HistoryOpenLogs" xml:space="preserve"><value>Open log folder</value></data>
+  <data name="HistoryRefresh" xml:space="preserve"><value>Refresh</value></data>
 </root>

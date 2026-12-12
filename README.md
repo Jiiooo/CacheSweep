@@ -32,6 +32,7 @@ Windows remembers the choice, so the warning does not come back for the same fil
 - **Clean** removes only what you ticked, after a confirmation that states the total size. A summary then shows what was freed, what was skipped, and the free space before and after.
 - **Old projects** tab: finds regenerable build folders in projects you have not touched for a while and moves them to the Recycle Bin.
 - **Largest folders** tab: pick a drive or folder and see its subfolders sorted by size, with drill-down (double-click or Enter, Backspace goes up). Well-known folders show which program owns them, what they are and whether deleting them is a good idea. This tab only reads; its single action is **Open folder**.
+- **History** tab: a read-only table of everything CacheSweep has cleaned or moved (date, action, target, files, freed, result), with totals for this month and for all time, and an **Open log folder** button. See [History](#history).
 - Optional **local AI** for folders the knowledge base does not cover, see [Local AI](#local-ai-optional).
 - Items that need Administrator rights are marked with a shield, with a button to restart the app elevated.
 - Light and dark theme that follows Windows, with a toggle.
@@ -114,6 +115,10 @@ The **Report** tab does one read-only pass with one button: every cleanup rule, 
 Creating the report changes nothing. Cleaning caches stays in the Cache tab.
 
 After reviewing an unknown folder you can press **Move to Recycle Bin** on its row. It asks for confirmation, never deletes permanently and is written to the cleanup log. It works only inside your user profile and is disabled for protected folders (Documents, Videos and the like), browser, Windows and key folders such as `.ssh`, and refused for folders that contain `.git` or links. Disk space is freed when you empty the Recycle Bin.
+
+## History
+
+The **History** tab reads the plain-text logs in `%LOCALAPPDATA%\CacheSweep\logs\` and shows one row per cleaned rule, old-project folder or folder moved from the Report tab, newest first, with "This month you freed ..." and an all-time total. Lines that do not match the log format (a damaged or hand-edited file) are skipped, and logs written by earlier versions are read the same way. The tab never changes anything. A folder moved to the Recycle Bin is counted when it is moved, although the disk space only returns once you empty the bin.
 
 ## Local AI (optional)
 

@@ -1,0 +1,65 @@
+<UserControl x:Class="CacheSweep.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:CacheSweep.App.ViewModels"
+             xmlns:loc="clr-namespace:CacheSweep.App.Localization"
+             Loaded="OnLoaded">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc HistoryIntro}" TextWrapping="Wrap" />
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="{loc:Loc HistoryOpenLogs}" Command="{Binding OpenLogsCommand}" Padding="14,5" />
+            <Button Content="{loc:Loc HistoryRefresh}" Command="{Binding RefreshCommand}" Padding="14,5" Margin="8,0,0,0" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding MonthText}" FontWeight="SemiBold" FontSize="15" Margin="0,10,0,0" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding AllText}" Foreground="Gray" Margin="0,2,0,6" />
+
+        <TextBlock DockPanel.Dock="Top" Text="{loc:Loc HistoryEmpty}" Foreground="Gray" TextWrapping="Wrap"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+
+        <Grid DockPanel.Dock="Top" Margin="6,0,6,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="130" />
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="60" />
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="70" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{loc:Loc HistoryColDate}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="{loc:Loc HistoryColAction}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="{loc:Loc HistoryColTarget}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="{loc:Loc HistoryColFiles}" FontWeight="SemiBold" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="{loc:Loc HistoryColFreed}" FontWeight="SemiBold" TextAlignment="Right" />
+            <TextBlock Grid.Column="5" Text="{loc:Loc HistoryColResult}" FontWeight="SemiBold" Margin="10,0,0,0" />
+        </Grid>
+
+        <ListBox ItemsSource="{Binding Rows}" HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:HistoryRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="60" />
+                            <ColumnDefinition Width="90" />
+                            <ColumnDefinition Width="70" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Date}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Action}" />
+                        <TextBlock Grid.Column="2" Text="{Binding Target}" ToolTip="{Binding Target}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{Binding Files}" TextAlignment="Right" />
+                        <TextBlock Grid.Column="4" Text="{Binding Freed}" TextAlignment="Right" />
+                        <TextBlock Grid.Column="5" Text="{Binding Result}" Margin="10,0,0,0" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

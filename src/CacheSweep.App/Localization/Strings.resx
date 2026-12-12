@@ -209,4 +209,22 @@ Tutup dulu aplikasi pemiliknya. Aplikasi itu bisa kehilangan data atau pengatura
   <data name="RemovePathTooLong" xml:space="preserve"><value>Tidak dipindahkan: ada path terlalu panjang untuk Recycle Bin.</value></data>
   <data name="RemoveUnreadable" xml:space="preserve"><value>Tidak dipindahkan: sebagian isinya tidak bisa dibaca.</value></data>
   <data name="RemoveNoRecycleBin" xml:space="preserve"><value>Tidak dipindahkan: drive ini tidak punya Recycle Bin.</value></data>
+  <data name="TabHistory" xml:space="preserve"><value>Riwayat</value></data>
+  <data name="HistoryIntro" xml:space="preserve"><value>Semua yang pernah dibersihkan atau dipindahkan CacheSweep, dibaca dari file log. Hanya baca.</value></data>
+  <data name="HistoryColDate" xml:space="preserve"><value>Tanggal</value></data>
+  <data name="HistoryColAction" xml:space="preserve"><value>Aksi</value></data>
+  <data name="HistoryColTarget" xml:space="preserve"><value>Target</value></data>
+  <data name="HistoryColFiles" xml:space="preserve"><value>File</value></data>
+  <data name="HistoryColFreed" xml:space="preserve"><value>Dibebaskan</value></data>
+  <data name="HistoryColResult" xml:space="preserve"><value>Hasil</value></data>
+  <data name="HistoryKindClean" xml:space="preserve"><value>Bersihkan</value></data>
+  <data name="HistoryKindOldProject" xml:space="preserve"><value>Proyek lama</value></data>
+  <data name="HistoryKindMove" xml:space="preserve"><value>Recycle Bin</value></data>
+  <data name="HistoryOk" xml:space="preserve"><value>Berhasil</value></data>
+  <data name="HistoryFailed" xml:space="preserve"><value>Gagal</value></data>
+  <data name="HistoryMonth" xml:space="preserve"><value>Bulan ini kamu membebaskan {0}.</value></data>
+  <data name="HistoryAll" xml:space="preserve"><value>Secara keseluruhan kamu membebaskan {0} ({1} aksi).</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>Log masih kosong. Bersihkan sesuatu dan hasilnya muncul di sini.</value></data>
+  <data name="HistoryOpenLogs" xml:space="preserve"><value>Buka folder log</value></data>
+  <data name="HistoryRefresh" xml:space="preserve"><value>Muat ulang</value></data>
 </root>
