@@ -78,6 +78,22 @@
 
     <DockPanel Margin="14">
 
+        <!-- A newer release exists. Only opens the release page; nothing is downloaded. -->
+        <Border DockPanel.Dock="Top" Margin="0,0,0,10" Padding="10,6" BorderThickness="1"
+                BorderBrush="{DynamicResource AccentBrush}" AutomationProperties.AutomationId="UpdateBanner"
+                Visibility="{Binding Update.IsVisible, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{loc:Loc UpdateDismiss}" Command="{Binding Update.DismissCommand}"
+                        Padding="10,2" Margin="8,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="{loc:Loc UpdateOpen}" Command="{Binding Update.OpenReleaseCommand}"
+                        Padding="10,2" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding Update.Message}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <CheckBox DockPanel.Dock="Bottom" Margin="2,8,0,0" FontSize="11" Content="{loc:Loc UpdateCheckOption}"
+                  IsChecked="{Binding Update.CheckEnabled}" AutomationProperties.AutomationId="UpdateCheckOption" />
+
         <!-- Disk usage -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <Button x:Name="ThemeButton" DockPanel.Dock="Right" Click="OnToggleTheme" Margin="6,0,0,0"

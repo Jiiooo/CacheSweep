@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:CacheSweep.App.Converters"
              xmlns:vm="clr-namespace:CacheSweep.App.ViewModels"
-             xmlns:loc="clr-namespace:CacheSweep.App.Localization">
+             xmlns:loc="clr-namespace:CacheSweep.App.Localization"
+             xmlns:local="clr-namespace:CacheSweep.App.Views">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
@@ -68,10 +69,7 @@
                                 </DockPanel>
                                 <TextBlock Text="{Binding BlockText}" TextWrapping="Wrap" Foreground="#B26B00"
                                            Visibility="{Binding BlockText, Converter={StaticResource NullToCollapsed}}" />
-                                <StackPanel Visibility="{Binding AiText, Converter={StaticResource NullToCollapsed}}">
-                                    <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding AiText}" TextWrapping="Wrap" />
-                                </StackPanel>
+                                <local:AiAnswerView />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

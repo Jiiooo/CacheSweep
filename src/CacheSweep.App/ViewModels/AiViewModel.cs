@@ -20,9 +20,13 @@ public sealed partial class AiViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly DeviceExplainer _explainer;
     private readonly FolderAdvisor _advisor;
+    private readonly AiAnswerCache _cache;
 
-    // Guesses live only as long as the app; they are never saved.
+    // Guesses shown in this run. The answer cache (ai-cache.json) is what lets them come back instantly later.
     private readonly Dictionary<(string Path, string Language), AiGuess> _guesses = [];
+
+    // Set by "Ask again": the next explanation skips the cache. Read and cleared at the start of the command.
+    private bool _bypassCache;
 
     // Kept as a function so it can be worded again in another language.
     private Func<string>? _message;
@@ -41,7 +45,11 @@ public sealed partial class AiViewModel : ObservableObject
         var runtime = new RuntimeStore(PinnedRuntime(), runtimeRoot, http);
         _setup = new AiSetup(_store, runtime);
         _explainer = new DeviceExplainer(new LlamaRuntime(_store.ModelPath, runtime.Folder));
-        _advisor = new FolderAdvisor(_explainer, AnswerTimeout);
+        _cache = new AiAnswerCache(
+            modelDirectory is null ? AiAnswerCache.DefaultPath
+                : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(modelDirectory)) ?? models, "ai-cache.json"),
+            () => DateTimeOffset.UtcNow);
+        _advisor = new FolderAdvisor(_explainer, AnswerTimeout, _cache, _store.Model.FileName);
         _isInstalled = _setup.IsReady;
     }
 
@@ -66,12 +74,12 @@ public sealed partial class AiViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy), nameof(CanDownloadModel), nameof(CanRemoveModel))]
-    [NotifyCanExecuteChangedFor(nameof(DownloadCommand), nameof(RemoveCommand), nameof(ExplainCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadCommand), nameof(RemoveCommand), nameof(ExplainCommand), nameof(AskAgainCommand))]
     private bool _isDownloading;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy), nameof(CanRemoveModel))]
-    [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(ExplainCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(ExplainCommand), nameof(AskAgainCommand))]
     private bool _isExplaining;
 
     [ObservableProperty] private double _percent;
@@ -101,6 +109,17 @@ public sealed partial class AiViewModel : ObservableObject
     }
 
     public string? GuessFor(string path) => _guesses.GetValueOrDefault((path, Text.Language))?.Text;
+
+    /// <summary>The guess shown for this folder came from the answer cache, not from the model just now.</summary>
+    public bool IsCached(string path) => _guesses.GetValueOrDefault((path, Text.Language))?.Cached == true;
+
+    /// <summary>Explains the folder again with the model, even if there is a cached answer.</summary>
+    [RelayCommand(CanExecute = nameof(CanExplain))]
+    private Task AskAgainAsync(FolderRowViewModel? row)
+    {
+        _bypassCache = true;
+        return ExplainCommand.ExecuteAsync(row);
+    }
 
     public void Refresh() => OnPropertyChanged(string.Empty);
 
@@ -175,6 +194,7 @@ public sealed partial class AiViewModel : ObservableObject
         {
             await _explainer.UnloadAsync();
             _setup.Remove();
+            _cache.Clear();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -191,6 +211,8 @@ public sealed partial class AiViewModel : ObservableObject
     [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanExplain))]
     private async Task ExplainAsync(FolderRowViewModel? row, CancellationToken cancellationToken)
     {
+        var bypassCache = _bypassCache;
+        _bypassCache = false;
         if (row is null || row.IsKnown)
             return;
 
@@ -208,7 +230,7 @@ public sealed partial class AiViewModel : ObservableObject
         try
         {
             var guess = await _advisor.AskAsync(row.Node, row.Known, language, Environment.UserName,
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), cancellationToken);
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), cancellationToken, bypassCache);
             if (guess is null)
                 result = () => Text.Get("AiNoAnswer");
             else

@@ -236,4 +236,10 @@ Tutup dulu aplikasi pemiliknya. Aplikasi itu bisa kehilangan data atau pengatura
   <data name="HistoryEmpty" xml:space="preserve"><value>Log masih kosong. Bersihkan sesuatu dan hasilnya muncul di sini.</value></data>
   <data name="HistoryOpenLogs" xml:space="preserve"><value>Buka folder log</value></data>
   <data name="HistoryRefresh" xml:space="preserve"><value>Muat ulang</value></data>
+  <data name="AiCached" xml:space="preserve"><value>dari cache</value></data>
+  <data name="AiAskAgain" xml:space="preserve"><value>Tanya lagi</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>CacheSweep {0} tersedia (Anda memakai {1}).</value></data>
+  <data name="UpdateOpen" xml:space="preserve"><value>Buka halaman rilis</value></data>
+  <data name="UpdateDismiss" xml:space="preserve"><value>Tutup</value></data>
+  <data name="UpdateCheckOption" xml:space="preserve"><value>Cek pembaruan saat dibuka (bertanya ke GitHub sekali sehari, tanpa data pribadi)</value></data>
 </root>

@@ -1,4 +1,6 @@
 # Publishes the single-file, self-contained CacheSweep.exe into <repository>/publish.
+# -Version stamps the assembly (release.yml passes the v* tag without its 'v'); without it the build is 0.0.0-dev.
+param([string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $output = Join-Path $root 'publish'
@@ -10,7 +12,8 @@ if (Test-Path $output) {
 
 Push-Location $root   # global.json selects the SDK
 try {
-    dotnet publish 'src/CacheSweep.App/CacheSweep.App.csproj' -p:PublishProfile=win-x64 -c Release --nologo
+    $versionArgs = if ($Version) { @("-p:Version=$Version") } else { @() }
+    dotnet publish 'src/CacheSweep.App/CacheSweep.App.csproj' -p:PublishProfile=win-x64 -c Release --nologo @versionArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
 }
 finally {

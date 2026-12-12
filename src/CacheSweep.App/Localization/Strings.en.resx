@@ -236,4 +236,10 @@ Close the program that owns it first. That program may lose data or settings. Di
   <data name="HistoryEmpty" xml:space="preserve"><value>Nothing in the log yet. Clean something and it will show up here.</value></data>
   <data name="HistoryOpenLogs" xml:space="preserve"><value>Open log folder</value></data>
   <data name="HistoryRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="AiCached" xml:space="preserve"><value>cached</value></data>
+  <data name="AiAskAgain" xml:space="preserve"><value>Ask again</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>CacheSweep {0} is available (you have {1}).</value></data>
+  <data name="UpdateOpen" xml:space="preserve"><value>Open release page</value></data>
+  <data name="UpdateDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="UpdateCheckOption" xml:space="preserve"><value>Check for updates on startup (asks GitHub once a day, sends no personal data)</value></data>
 </root>

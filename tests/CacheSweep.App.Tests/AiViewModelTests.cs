@@ -44,4 +44,32 @@ public sealed class AiViewModelTests : LanguageTest
         Assert.StartsWith("Download AI model", ai.DownloadText);
         Assert.True(ai.CanDownloadModel);
     }
+
+    [Fact]
+    public void Removing_the_AI_also_clears_the_answer_cache()
+    {
+        _box.File_(Path.Combine("models", AiModel.Default.FileName + ".part"), 10);
+        var cachePath = _box.PathOf("ai-cache.json");
+        new AiAnswerCache(cachePath, () => DateTimeOffset.UtcNow).Put("key", "answer");
+        var ai = new AiViewModel(_box.PathOf("models"), _dialogs);
+
+        _dialogs.Answer = true;
+        PumpContext.Run(async () => await ai.RemoveCommand.ExecuteAsync(null));
+
+        Assert.DoesNotContain("fail", ai.State, StringComparison.OrdinalIgnoreCase);
+        Assert.False(File.Exists(cachePath));
+    }
+
+    [Fact]
+    public void Declining_the_removal_keeps_the_answer_cache()
+    {
+        _box.File_(Path.Combine("models", AiModel.Default.FileName + ".part"), 10);
+        var cachePath = _box.PathOf("ai-cache.json");
+        new AiAnswerCache(cachePath, () => DateTimeOffset.UtcNow).Put("key", "answer");
+        var ai = new AiViewModel(_box.PathOf("models"), _dialogs);
+
+        PumpContext.Run(async () => await ai.RemoveCommand.ExecuteAsync(null));
+
+        Assert.True(File.Exists(cachePath));
+    }
 }

@@ -78,7 +78,12 @@ jobs:
       # vulkan-1.dll only checks the CPU libraries; the script says so.
       - name: Publish CacheSweep.exe
         shell: pwsh
-        run: ./build/publish.ps1
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # v1.7.0 or v1.7.0-rc.1 becomes the assembly version 1.7.0 or 1.7.0-rc.1, which the update check compares.
+          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') { throw "The tag $env:TAG is not a version tag such as v1.7.0." }
+          ./build/publish.ps1 -Version $Matches[1]
 
       - name: Upload the unsigned exe for signing
         if: env.HAS_SIGNPATH == 'true'

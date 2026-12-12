@@ -22,6 +22,9 @@
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>CacheSweep</AssemblyName>
+    <!-- Release builds get the version from the git tag (-p:Version=1.7.0, see release.yml). A local build is
+         0.0.0-dev, which never asks GitHub for updates. -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
     <ApplicationIcon>Assets\CacheSweep.ico</ApplicationIcon>
   </PropertyGroup>
 

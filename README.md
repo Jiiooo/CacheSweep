@@ -34,6 +34,8 @@ Windows remembers the choice, so the warning does not come back for the same fil
 - **Largest folders** tab: pick a drive or folder and see its subfolders sorted by size, with drill-down (double-click or Enter, Backspace goes up). Well-known folders show which program owns them, what they are and whether deleting them is a good idea. This tab only reads; its single action is **Open folder**.
 - **History** tab: a read-only table of everything CacheSweep has cleaned or moved (date, action, target, files, freed, result), with totals for this month and for all time, and an **Open log folder** button. See [History](#history).
 - Optional **local AI** for folders the knowledge base does not cover, see [Local AI](#local-ai-optional).
+- **Report** tab: one button checks every rule and your user profile, then lists what is safe to clean, what to think about first, and the large unknown folders (optionally described by the AI, with **Move to Recycle Bin** for those folders only). See [Report](#report).
+- **Update notice** (on by default, can be turned off): a small dismissible banner appears when a newer release exists, with a button that opens the release page in your browser. See [Update check](#update-check).
 - Items that need Administrator rights are marked with a shield, with a button to restart the app elevated.
 - Light and dark theme that follows Windows, with a toggle.
 - English and Indonesian. It starts in Indonesian when the Windows display language is Indonesian and in English otherwise. The **EN / ID** button next to the theme button switches instantly and is remembered in `%LOCALAPPDATA%\CacheSweep\settings.json`. Numbers and sizes follow the language (`12.4 GB` or `12,4 GB`). The Yes/No buttons of the Windows confirmation dialog stay in the Windows language.
@@ -124,12 +126,21 @@ The **History** tab reads the plain-text logs in `%LOCALAPPDATA%\CacheSweep\logs
 
 In the Largest folders tab, a folder that [knowledge.json](src/CacheSweep.Core/knowledge.json) does not explain has an **Explain with AI** button. A language model on your own computer then guesses which program the folder belongs to and what it holds, in the interface language.
 
-- The answer is marked **AI guess, may be wrong**, and local models can be wrong. It is text only: it cannot tick, delete or change anything, and it is not saved.
+- The answer is marked **AI guess, may be wrong**, and local models can be wrong. It is text only: it cannot tick, delete or change anything, and it is never turned into a rule.
+- Answers are remembered in `%LOCALAPPDATA%\CacheSweep\ai-cache.json` (a hash of the model file name, interface language, folder path, its largest subfolders and a size bucket, plus the answer text; at most about 500 answers, each kept for 30 days). A remembered answer is marked *cached* and has an **Ask again** button that asks the model afresh. A folder that changed a lot gets a new answer. **Remove model** also deletes this file.
 - Neither the model nor the llama.cpp libraries are part of the exe, which keeps it small (about 69 MB). **Download AI model** asks first, showing both downloads with their sizes and sources, then fetches the AI runtime (the llama.cpp libraries, about 23 MB, MIT) from a GitHub Release of this repository and [Qwen3 4B, Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (about 2.5 GB, Apache 2.0) from a pinned revision, both over HTTPS. The runtime goes to `%LOCALAPPDATA%\CacheSweep\runtime\<version>\` and the model to `%LOCALAPPDATA%\CacheSweep\models\`. Each file is downloaded to a `.part` file and checked against a SHA-256 pinned in the code; one that does not match is deleted. The runtime zip may contain only the expected library names, and any path that leaves the folder rejects it. The model download can be cancelled and resumed. **Remove model** deletes the model and the runtime folder. If you used version 1.3, its smaller model is deleted once the new one has been verified. If you already have the model from an earlier version, only the runtime is offered (**Download AI runtime**) and the model is not downloaded again.
 - It runs on a GPU through Vulkan (NVIDIA, AMD or Intel, with a current graphics driver). If the whole model does not fit in video memory, it uses part of the GPU, and otherwise the CPU. The status line shows which one answered. A GPU with 4 GB is enough for the whole model; on the CPU expect a few gigabytes of RAM and slower answers. On a GTX 1650 an answer takes about 1.5 s (4.5 s the first time), on a Ryzen 5 5600H CPU about 6 s.
-- These downloads are the app's only use of the network. Guessing runs offline on your computer.
+- The downloads and the [update check](#update-check) are the app's only use of the network. Guessing runs offline on your computer.
 - The model sees the folder path, the names of its largest subfolders and its size. It never sees file names or contents, and your user name is replaced by `%USERPROFILE%` or `%USERNAME%`.
 - It needs the [Microsoft Visual C++ Redistributable 2015-2022 (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist), which most PCs already have. The rest of the app does not need it.
+
+## Update check
+
+A few seconds after the window opens, CacheSweep asks `https://api.github.com/repos/Jiiooo/CacheSweep/releases/latest` on a background thread (8-second timeout). The request is a plain GET whose only identifying header is `User-Agent: CacheSweep/<version>`: no user data, no cookies, no token. If the latest `v*` tag is newer than the running version, a banner offers **Open release page**; the app never downloads or installs anything itself. Tags such as `runtime-0.30.0`, prereleases and anything that is not a version are ignored, and every failure (offline, rate limit, bad answer) is silent.
+
+It asks at most once a day (the time of the last check and the newest tag seen are stored in `settings.json`), and **Dismiss** hides that release until a newer one appears. Untick **Check for updates on startup** at the bottom of the window to turn it off: then nothing is requested at all. Release builds get their version from the tag (`release.yml` passes it to `build/publish.ps1 -Version`); a local build is `0.0.0-dev` and never checks.
+
+For testing, a *debug* build treats the environment variable `CACHESWEEP_FAKE_RELEASE` (for example `v9.9.9`) as GitHub's answer, without any network; release builds ignore it.
 
 ## Safety levels
 
@@ -174,13 +185,15 @@ To produce the single-file executable in `publish\CacheSweep.exe`:
 powershell -ExecutionPolicy Bypass -File build/publish.ps1
 ```
 
+Add `-Version 1.7.0` to stamp the assembly version (the release workflow does this from the tag).
+
 `build/make-icon.ps1` regenerates the application icon and `docs/icon.png`.
 
 ### Layout
 
 | Path | Content |
 |---|---|
-| `src/CacheSweep.Core` | Rules, scanner, cleaner, folder explorer, knowledge base, AI prompt and model download, and safety guard, without any UI dependency |
+| `src/CacheSweep.Core` | Rules, scanner, cleaner, folder explorer, knowledge base, AI prompt, model download and answer cache, update check, and safety guard, without any UI dependency |
 | `src/CacheSweep.App` | WPF interface (MVVM) |
 | `tests/CacheSweep.Core.Tests` | xUnit tests that run in temporary sandbox folders |
 | `tests/CacheSweep.App.Tests` | xUnit tests of the view models (command availability, busy states, language switch, age validation, report lists). Dialogs, the Recycle Bin, logs and settings are replaced by fakes in a sandbox, so no window opens and nothing real is touched |
@@ -189,7 +202,7 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 
 Every push and pull request to `main` is built and tested on GitHub Actions (`.github/workflows/ci.yml`: `dotnet build` and `dotnet test` on `windows-latest`, with the SDK from `global.json`).
 
-Releases are built by GitHub, not by hand. Pushing a tag such as `v1.5.0` runs `.github/workflows/release.yml`: build, tests, `build/publish.ps1`, then a GitHub Release with `CacheSweep.exe` and its SHA-256 in the notes. To check a download, compare `(Get-FileHash .\CacheSweep.exe).Hash` with the notes. `publish.ps1` also builds the runtime archive and checks that the exe loads the libraries from it. A runner has no GPU driver, so that check covers the CPU libraries only.
+Releases are built by GitHub, not by hand. Pushing a tag such as `v1.5.0` (the version `1.5.0` is stamped into the exe for the update check) runs `.github/workflows/release.yml`: build, tests, `build/publish.ps1`, then a GitHub Release with `CacheSweep.exe` and its SHA-256 in the notes. To check a download, compare `(Get-FileHash .\CacheSweep.exe).Hash` with the notes. `publish.ps1` also builds the runtime archive and checks that the exe loads the libraries from it. A runner has no GPU driver, so that check covers the CPU libraries only.
 
 ### AI runtime release
 

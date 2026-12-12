@@ -10,6 +10,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = new MainViewModel();
+        // The check starts after the window is on screen, and runs on a background thread.
+        ContentRendered += async (_, _) => await ((MainViewModel)DataContext).Update.CheckAsync();
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
     }
 

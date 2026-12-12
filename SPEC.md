@@ -34,7 +34,8 @@ CacheSweep/
       Exploring/        penjelajah folder terbesar (hanya baca)
       Reporting/        pemilihan folder untuk tab Laporan
       Knowledge/        pemuat knowledge.json
-      Ai/               model dan runtime terpin, unduhan, prompt, IFolderExplainer
+      Ai/               model dan runtime terpin, unduhan, prompt, IFolderExplainer, cache jawaban
+      Updates/          pengecekan rilis baru (Tahap 13)
       Platform/         P/Invoke (Recycle Bin, cek Admin), path expander
       rules.json        daftar aturan bawaan (EmbeddedResource)
       knowledge.json    penjelasan folder terkenal (EmbeddedResource)
@@ -266,7 +267,7 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - **Alasan Vulkan, bukan CUDA:** paket NuGet Vulkan ±17 MB sedangkan CUDA 12 ±228 MB; Vulkan jalan di NVIDIA, AMD, dan Intel hanya dengan driver grafis, tanpa runtime CUDA; di GTX 1650 sudah cukup cepat. CUDA tidak diukur di sini.
 - **Urutan perangkat** (`Ai/DeviceExplainer.cs`): semua layer di GPU, lalu 24 layer, lalu CPU. Pindah ke langkah berikutnya kalau memuat atau menjalankan model gagal; langkah yang berhasil dipakai terus sampai model dilepas. Tanpa Vulkan atau GPU langsung CPU. GPU diskret didahulukan dari GPU terintegrasi (llama.cpp hanya memakai GPU terintegrasi kalau tidak ada yang diskret). UI menampilkan perangkat yang dipakai setelah jawaban pertama. Driver yang crash di dalam proses tidak bisa ditangkap, dan Windows bisa meminjamkan RAM biasa ke GPU, sehingga VRAM yang penuh kadang membuat jawaban lambat alih-alih gagal. Pindah langkah hanya diuji dengan runtime tiruan.
 - **Migrasi:** file `Qwen3-0.6B-Q8_0.gguf` tidak pernah dimuat. Ia dihapus setelah model baru lolos verifikasi, atau lewat **Hapus model**. Hanya file bernama itu (dan `.part`-nya) di folder model.
-- Model tidak dibundel di exe. Diunduh sekali setelah dialog persetujuan (ukuran, sumber, lisensi) ke `%LOCALAPPDATA%\CacheSweep\models\`, lewat file `.part`, bisa dibatalkan dan dilanjutkan, lalu diverifikasi SHA-256. Tidak cocok: dihapus. Ada tombol **Hapus model**. Unduhan model dan runtime (Tahap 12) adalah satu-satunya akses jaringan aplikasi.
+- Model tidak dibundel di exe. Diunduh sekali setelah dialog persetujuan (ukuran, sumber, lisensi) ke `%LOCALAPPDATA%\CacheSweep\models\`, lewat file `.part`, bisa dibatalkan dan dilanjutkan, lalu diverifikasi SHA-256. Tidak cocok: dihapus. Ada tombol **Hapus model**. Akses jaringan aplikasi hanya dua: unduhan model dan runtime (Tahap 12) dan pengecekan rilis baru (Tahap 13).
 - Prompt hanya berisi path folder, maksimal 12 nama subfolder terbesar, dan ukuran. Tidak ada nama atau isi file. Profil pengguna diganti `%USERPROFILE%`, nama pengguna di tempat lain diganti `%USERNAME%`.
 - Seluruh prompt ditulis dalam bahasa jawabannya, karena dengan instruksi berbahasa Inggris model kecil cenderung kembali ke Inggris. Tanda markdown dibuang dari jawaban.
 - Hasil uji dengan model asli di laptop pemilik, folder `.gradle` (waktu pertama termasuk memuat model):
@@ -279,7 +280,7 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 
   Jawaban Indonesia sekarang utuh berbahasa Indonesia, tetapi masih tebakan: untuk `.gradle` ia menyebut Android Studio, padahal Gradle juga dipakai di luar itu.
 - Model dimuat saat pertama dipakai, berjalan di thread latar, bisa dibatalkan, jawaban maksimal 180 token / 600 karakter, batas waktu 120 detik, dalam bahasa UI.
-- Jawaban AI selalu ReviewOnly, diberi label "Tebakan AI, bisa salah", hanya teks: tidak punya jalur hapus, tidak bisa mencentang, tidak disimpan, tidak pernah jadi aturan.
+- Jawaban AI selalu ReviewOnly, diberi label "Tebakan AI, bisa salah", hanya teks: tidak punya jalur hapus, tidak bisa mencentang, tidak pernah jadi aturan. Sejak Tahap 13 jawabannya disimpan di cache (hash dan teks jawaban saja), tetap berlabel tebakan dan tetap ReviewOnly.
 - Perlu Microsoft Visual C++ Redistributable 2015-2022 (x64) di komputer pengguna; tanpanya hanya fitur AI yang gagal, dengan pesan yang jelas.
 - `build/publish.ps1` memeriksa bahwa library native, termasuk Vulkan kalau komputer punya `vulkan-1.dll`, termuat dari exe single-file (`--check-ai-runtime`). Sejak Tahap 12 library native tidak ada di exe (69,5 MB); `--check-ai-runtime <folder>` memeriksa bahwa library termuat dari folder runtime. Sebelumnya: 68,6 MB tanpa AI, 93,3 MB dengan Vulkan.
 
@@ -335,6 +336,28 @@ Exe turun dari 93,4 MB menjadi 69,5 MB tanpa pasang apa pun dan tanpa trimming a
 - **Hasil uji di laptop pemilik** (model asli, zip lokal, folder `.gradle`): ekstraksi 20 berkas; GPU penuh di GTX 1650, 9,0 d pertama dan 1,5 d berikutnya; CPU (tanpa folder `vulkan`) 8,5 d dan 5,4 d. Jawaban sama dengan sebelumnya.
 - **Belum terverifikasi:** unduhan nyata dari GitHub dan jalannya `release.yml` untuk tag `runtime-*`; keduanya baru bisa setelah pemilik mendorong tag. Byte zip dari Windows PowerShell di runner GitHub harus sama dengan yang dibuat di laptop; kalau tidak, langkah rilis gagal dengan pesan jelas dan pin diperbarui.
 - Tes: `RuntimeTests` (Core) dan `AiViewModelTests` (App) dengan zip palsu di sandbox: hash salah ditolak dan dihapus, zip-slip, nama tak dikenal, berkas hilang, hanya HTTPS, hanya runtime yang ditawarkan saat model ada, dan hapus menghapus keduanya.
+
+**Tahap 13: pengecekan update, cache jawaban AI, screenshot baru** (disetujui pemilik)
+
+*Pengecekan update (akses jaringan kedua)*
+- Setelah jendela tampil, di thread latar, aplikasi meminta `https://api.github.com/repos/Jiiooo/CacheSweep/releases/latest` (GET biasa, batas waktu 8 detik). Satu-satunya yang terkirim adalah `User-Agent: CacheSweep/<versi>` dan header `Accept`. Tidak ada data pengguna, cookie, atau token. Aplikasi **tidak pernah mengunduh atau memasang update**; ia hanya menampilkan banner kecil yang bisa ditutup dengan tombol **Buka halaman rilis** yang membuka browser. Alamat yang dibuka selalu `https://github.com/Jiiooo/CacheSweep/releases/tag/<tag>` yang disusun dari tag yang lolos pemeriksaan, bukan `html_url` dari respons.
+- Hanya tag `v*` yang terbaca sebagai versi (`ReleaseVersion`, urutan semver). Tag `runtime-*`, tag prarilis (`v1.7.0-rc.1`), dan tag sampah diabaikan. Versi yang berjalan prarilis dianggap lebih lama dari rilisnya. Build lokal tanpa versi (`0.0.0-dev`) tidak pernah bertanya.
+- Paling sering sekali sehari: waktu pengecekan (juga yang gagal) disimpan di `settings.json` (`lastUpdateCheck`) bersama tag terbaru yang terlihat (`latestRelease`), jadi dalam 24 jam banner tetap bisa muncul tanpa permintaan baru. Tombol **Tutup** menyimpan `dismissedRelease`: banner untuk rilis itu tidak muncul lagi sampai ada yang lebih baru.
+- Bisa dimatikan lewat kotak centang di bawah jendela (`updateCheck`, bawaan nyala). Mati berarti tidak ada permintaan sama sekali.
+- Semua kegagalan (offline, batas laju, JSON rusak, waktu habis) diam: tidak ada pesan, tidak ada banner.
+- **Versi dari tag:** `release.yml` memeriksa tag `vX.Y.Z[-pra]` dan meneruskan `-Version X.Y.Z[-pra]` ke `build/publish.ps1`, yang meneruskannya sebagai `-p:Version=`. Tanpa itu csproj memberi `0.0.0-dev`.
+- **Debug saja:** variabel lingkungan `CACHESWEEP_FAKE_RELEASE=v9.9.9` mengganti GitHub dengan jawaban palsu, mengabaikan setelan dan batas harian, dan tidak menulis apa pun. Build Release mengabaikannya (kodenya di `#if DEBUG`).
+
+*Cache jawaban AI*
+- `%LOCALAPPDATA%\CacheSweep\ai-cache.json`. Kuncinya SHA-256 dari nama file model, bahasa UI, dan pertanyaan yang sudah disamarkan (path, subfolder terbesar, dan ukuran dalam keranjang pangkat dua), jadi folder yang berubah banyak mendapat jawaban baru. File hanya berisi hash, teks jawaban, dan waktu; tidak ada path.
+- LRU maksimal 500 entri, entri kedaluwarsa 30 hari sejak dibuat, ditulis atomik (file sementara lalu dipindah). File rusak atau versi tak dikenal diabaikan dan diganti pada tulisan berikutnya. Gagal menulis tidak pernah menampilkan error.
+- Jawaban dari cache tampil dengan label **Tebakan AI, bisa salah**, tulisan kecil "dari cache", dan tombol **Tanya lagi** yang melewati cache. Tetap `ReviewOnly`, hanya teks. Jawaban kosong atau gagal tidak disimpan.
+- **Hapus model** juga menghapus cache.
+- Perbaikan kecil di jalan: `RuntimeStore.Remove` tidak lagi gagal kalau folder runtime belum ada (pengguna yang hanya punya model).
+- Tes: `UpdateTests`, `AiCacheTests` (Core), `UpdateViewModelTests` dan dua tes hapus-cache di `AiViewModelTests` (App), memakai `HttpMessageHandler` tiruan dan folder sandbox.
+
+*Screenshot*
+- README memakai screenshot baru (Inggris, tema gelap, satu terang) dan GIF demo baru, dibuat dari exe hasil `build/publish.ps1`, tanpa menekan Bersihkan atau Pindahkan. Nama pengguna di path disamarkan.
 
 ## 9. Di luar cakupan v1
 

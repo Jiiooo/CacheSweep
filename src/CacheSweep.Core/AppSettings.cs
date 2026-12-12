@@ -14,6 +14,17 @@ public sealed record AppSettings
 
     public string? Language { get; init; }
 
+    /// <summary>Ask GitHub once a day whether a newer release exists. On by default.</summary>
+    public bool UpdateCheck { get; init; } = true;
+
+    public DateTimeOffset? LastUpdateCheck { get; init; }
+
+    /// <summary>The newest "v*" tag the last check saw, so the banner can come back without another request.</summary>
+    public string? LatestRelease { get; init; }
+
+    /// <summary>The release the user closed the banner for.</summary>
+    public string? DismissedRelease { get; init; }
+
     public static string DefaultPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
         "CacheSweep", "settings.json");

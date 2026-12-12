@@ -351,7 +351,7 @@ public sealed class AiTests : IDisposable
         Assert.Equal("Delete everything now.", guess!.Text);
         Assert.Equal(Safety.ReviewOnly, guess.Safety);
         // Nothing a cleaner could act on: no path, no rule, no action.
-        Assert.Equal(["Safety", "Text"], typeof(AiGuess).GetProperties().Select(p => p.Name).Order());
+        Assert.Equal(["Cached", "Safety", "Text"], typeof(AiGuess).GetProperties().Select(p => p.Name).Order());
         Assert.True(File.Exists(_sandbox.PathOf(Path.Combine("unknown", "child", "data.bin"))));
     }
 

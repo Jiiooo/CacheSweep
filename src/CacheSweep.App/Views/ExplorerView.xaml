@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:converters="clr-namespace:CacheSweep.App.Converters"
-             xmlns:loc="clr-namespace:CacheSweep.App.Localization">
+             xmlns:loc="clr-namespace:CacheSweep.App.Localization"
+             xmlns:local="clr-namespace:CacheSweep.App.Views">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:NullToCollapsedConverter x:Key="NullToCollapsed" />
@@ -73,12 +74,7 @@
                            Visibility="{Binding Current.OwnerText, Converter={StaticResource NullToCollapsed}}" />
                 <TextBlock Text="{Binding Current.Description}" TextWrapping="Wrap" Foreground="Gray"
                            Visibility="{Binding Current.Description, Converter={StaticResource NullToCollapsed}}" />
-                <StackPanel Margin="0,4,0,0"
-                            Visibility="{Binding Current.AiText, Converter={StaticResource NullToCollapsed},
-                                         FallbackValue=Collapsed}">
-                    <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Current.AiText}" TextWrapping="Wrap" />
-                </StackPanel>
+                <local:AiAnswerView Margin="0,4,0,0" DataContext="{Binding Current}" />
                 <TextBlock Text="{Binding OwnFilesText}" Foreground="Gray" />
             </StackPanel>
         </Border>
@@ -107,10 +103,7 @@
                                        Visibility="{Binding OwnerText, Converter={StaticResource NullToCollapsed}}" />
                             <TextBlock Text="{Binding Description}" Foreground="Gray" TextWrapping="Wrap"
                                        Visibility="{Binding Description, Converter={StaticResource NullToCollapsed}}" />
-                            <StackPanel Visibility="{Binding AiText, Converter={StaticResource NullToCollapsed}}">
-                                <TextBlock Text="{loc:Loc AiLabel}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding AiText}" TextWrapping="Wrap" />
-                            </StackPanel>
+                            <local:AiAnswerView />
                         </StackPanel>
                     </DockPanel>
                 </DataTemplate>

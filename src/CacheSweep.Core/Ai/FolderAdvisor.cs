@@ -15,13 +15,14 @@ public interface IFolderExplainer
 /// What the model guessed. It is text and nothing else: no path, no action, and it is never turned
 /// into a rule or a knowledge base entry.
 /// </summary>
-public sealed record AiGuess(string Text)
+public sealed record AiGuess(string Text, bool Cached = false)
 {
     public Safety Safety => Safety.ReviewOnly;
 }
 
 /// <summary>Asks the model about folders the knowledge base does not cover, within a time and length limit.</summary>
-public sealed partial class FolderAdvisor(IFolderExplainer explainer, TimeSpan timeout)
+public sealed partial class FolderAdvisor(
+    IFolderExplainer explainer, TimeSpan timeout, AiAnswerCache? cache = null, string modelFileName = "")
 {
     public const int MaxAnswerLength = 600;
 
@@ -32,13 +33,17 @@ public sealed partial class FolderAdvisor(IFolderExplainer explainer, TimeSpan t
     /// <exception cref="TimeoutException">The model took too long.</exception>
     public async Task<AiGuess?> AskAsync(
         FolderNode folder, KnownFolder? known, string language, string userName, string userProfile,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool bypassCache = false)
     {
         if (known is not null)
             return null;
 
         var question = FolderPrompt.Ask(
             folder.Path, folder.Children.Select(c => c.Name), folder.Bytes, language, userName, userProfile);
+        var key = AiAnswerCache.KeyOf(modelFileName, question);
+        if (!bypassCache && cache?.Get(key) is { } remembered)
+            return new AiGuess(remembered, Cached: true);
+
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(timeout);
 
@@ -62,6 +67,10 @@ public sealed partial class FolderAdvisor(IFolderExplainer explainer, TimeSpan t
         if (answer.Length > MaxAnswerLength)
             answer = answer[..MaxAnswerLength].TrimEnd() + "…";
 
-        return answer.Length == 0 ? null : new AiGuess(answer);
+        if (answer.Length == 0)
+            return null;
+
+        cache?.Put(key, answer);
+        return new AiGuess(answer);
     }
 }

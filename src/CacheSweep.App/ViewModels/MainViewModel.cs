@@ -13,6 +13,7 @@ using CacheSweep.Core.Projects;
 using CacheSweep.Core.Reporting;
 using CacheSweep.Core.Rules;
 using CacheSweep.Core.Scanning;
+using CacheSweep.Core.Updates;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -33,7 +34,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly string _logDirectory;
 
     public MainViewModel()
-        : this(new WpfDialogService(), null, null, CleanLog.DefaultDirectory, AppSettings.DefaultPath, null)
+        : this(new WpfDialogService(), null, null, CleanLog.DefaultDirectory, AppSettings.DefaultPath, null,
+              UpdateViewModel.Create(AppSettings.DefaultPath))
     {
     }
 
@@ -41,9 +43,11 @@ public sealed partial class MainViewModel : ObservableObject
     /// <param name="rules">Null loads the built-in rules and rules.user.json.</param>
     /// <param name="recycleBin">Null uses the real Recycle Bin.</param>
     /// <param name="modelDirectory">Where the AI model would be; null is the real folder.</param>
+    /// <param name="update">Null never checks for updates.</param>
     public MainViewModel(IDialogService dialogs, RuleLoadResult? rules, IRecycleBin? recycleBin,
-        string logDirectory, string settingsPath, string? modelDirectory)
+        string logDirectory, string settingsPath, string? modelDirectory, UpdateViewModel? update = null)
     {
+        Update = update ?? new UpdateViewModel(null, new ReleaseVersion(0, 0, 0, "dev"), settingsPath);
         _dialogs = dialogs;
         _settingsPath = settingsPath;
         var fileSystem = new PhysicalFileSystem();
@@ -122,12 +126,14 @@ public sealed partial class MainViewModel : ObservableObject
         Explorer.Refresh();
         Report.Refresh();
         History.Refresh();
+        Update.Refresh();
     }
 
     public ProjectsViewModel Projects { get; }
     public ExplorerViewModel Explorer { get; }
     public ReportViewModel Report { get; }
     public HistoryViewModel History { get; }
+    public UpdateViewModel Update { get; }
     public ObservableCollection<RuleItemViewModel> Items { get; } = [];
 
     [ObservableProperty] private RuleItemViewModel? _selectedItem;

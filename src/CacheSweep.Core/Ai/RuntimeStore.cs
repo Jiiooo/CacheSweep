@@ -207,7 +207,9 @@ public sealed class RuntimeStore(AiRuntime runtime, string root, HttpClient http
             Directory.Delete(Folder, recursive: true);
         if (Directory.Exists(StagingPath))
             Directory.Delete(StagingPath, recursive: true);
-        File.Delete(PartPath);
+        // File.Delete throws when the folder itself is missing, as it is for a user who only has the model.
+        if (File.Exists(PartPath))
+            File.Delete(PartPath);
 
         if (Directory.Exists(root) && !Directory.EnumerateFileSystemEntries(root).Any())
             Directory.Delete(root);

@@ -28,6 +28,8 @@ public sealed class FolderRowViewModel(FolderNode node, KnownFolder? known, long
 
     /// <summary>Shown apart from the knowledge base, always with a warning that it is a guess.</summary>
     public string? AiText => known is null ? ai.GuessFor(node.Path) : null;
+    public bool AiCached => known is null && ai.IsCached(node.Path);
+    public System.Windows.Input.ICommand AskAgainCommand => ai.AskAgainCommand;
     public string? OwnerText => known is null
         ? null
         : $"{Text.Format("ExplorerOwner", known.Owner)} · {Text.Get("Hint" + known.SafeToDelete)}";
