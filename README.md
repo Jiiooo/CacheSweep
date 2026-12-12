@@ -185,6 +185,29 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 | `tests/CacheSweep.Core.Tests` | xUnit tests that run in temporary sandbox folders |
 | `tests/CacheSweep.App.Tests` | xUnit tests of the view models (command availability, busy states, language switch, age validation, report lists). Dialogs, the Recycle Bin, logs and settings are replaced by fakes in a sandbox, so no window opens and nothing real is touched |
 
+## Releases and CI
+
+Every push and pull request to `main` is built and tested on GitHub Actions (`.github/workflows/ci.yml`: `dotnet build` and `dotnet test` on `windows-latest`, with the SDK from `global.json`).
+
+Releases are built by GitHub, not by hand. Pushing a tag such as `v1.5.0` runs `.github/workflows/release.yml`: build, tests, `build/publish.ps1`, then a GitHub Release with `CacheSweep.exe` and its SHA-256 in the notes. To check a download, compare `(Get-FileHash .\CacheSweep.exe).Hash` with the notes. A runner has no GPU driver, so the AI runtime check there covers the CPU libraries only.
+
+## Code signing
+
+Releases are **not signed yet**, which is why SmartScreen warns. Signing needs a certificate from a third party that only the project owner can obtain; the workflow signs with [SignPath Foundation](https://signpath.org/) (free for open-source projects) as soon as these are set, and skips the step with a notice otherwise.
+
+1. Apply for the free open-source plan at signpath.org and add the code signing policy and attribution line it asks for to this README.
+2. In SignPath, create a project and a signing policy that signs `CacheSweep.exe`, and connect the GitHub repository.
+3. In the repository settings (Settings, Secrets and variables, Actions) add:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `SIGNPATH_API_TOKEN` | API token of a SignPath user that may submit requests |
+| Variable | `SIGNPATH_ORGANIZATION_ID` | Organization ID from SignPath |
+| Variable | `SIGNPATH_PROJECT_SLUG` | Slug of the project |
+| Variable | `SIGNPATH_SIGNING_POLICY_SLUG` | Slug of the signing policy |
+
+Nothing else changes: the next tag is signed, the signature is verified before the hash is computed, and the Windows publisher name becomes "SignPath Foundation". The options and costs that were compared are in [SPEC.md](SPEC.md) (Tahap 11).
+
 ## Adding your own rules
 
 Put a file named `rules.user.json` next to `CacheSweep.exe`. It is a JSON array. A rule with a new `id` is added, and a rule with the `id` of a built-in one replaces that rule entirely. The built-in list is in [rules.json](src/CacheSweep.Core/rules.json). Restart the app after editing.

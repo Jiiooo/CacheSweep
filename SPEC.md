@@ -300,6 +300,26 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Satu-satunya perubahan di kode aplikasi: dialog (`MessageBox`, pemilih folder) lewat `IDialogService` (`Services/IDialogService.cs`, implementasi WPF `WpfDialogService`), dan konstruktor menerima folder log, file setelan, folder model, aturan, Recycle Bin, profil, dan ambang ukuran. Konstruktor tanpa parameter tetap memakai yang asli.
 - Tes tidak menyentuh data asli: log, setelan, dan model ada di sandbox, Recycle Bin diganti tiruan, profil laporan adalah folder sandbox. `PumpContext` menjalankan laporan progres dan kelanjutan perintah berurutan di satu thread, seperti thread UI. Tes tidak berjalan paralel karena bahasa disimpan di status statis.
 
+**Tahap 10: CI dan rilis di GitHub Actions** (disetujui pemilik)
+- `.github/workflows/ci.yml`: setiap push dan PR ke `main`, di `windows-latest`, SDK dari `global.json`, lalu `dotnet build` dan `dotnet test` (tes Core dan App).
+- `.github/workflows/release.yml`: setiap tag `v*` yang di-push: build, tes, lalu `build/publish.ps1`, tanda tangan opsional (Tahap 11), hitung SHA-256 dari file yang benar-benar dilampirkan, lalu buat GitHub Release berisi `CacheSweep.exe` dan hash di catatan rilis. Mulai sekarang rilis dibuat oleh GitHub, bukan dari laptop.
+- Pengecekan runtime AI di `publish.ps1` tidak gagal di runner tanpa `vulkan-1.dll`: tanpa driver Vulkan aplikasi hanya memakai library CPU, dan hanya itu yang diperiksa (skrip mencetak apakah Vulkan ada).
+- **Belum terverifikasi**: `actionlint` tidak tersedia di mesin pengembangan, jadi YAML hanya ditinjau dengan teliti dan blok PowerShell-nya diurai dengan parser PowerShell. Sebelum push pertama, anggap workflow belum teruji; yang pertama kali membuktikannya adalah run pertama di GitHub (push ke `main` untuk CI, tag untuk rilis).
+
+**Tahap 11: tanda tangan kode** (disetujui pemilik; sertifikatnya harus diurus pemilik sendiri)
+Aplikasi dan CI tidak pernah membuat akun, membeli, atau menyimpan kredensial. Riset pada 12 Des 2026 (harga bisa berubah, cek halaman resminya sebelum memutuskan):
+
+| Opsi | Biaya | Syarat dan catatan |
+|---|---|---|
+| **SignPath Foundation** (signpath.org) | Gratis untuk proyek sumber terbuka | Lisensi OSI (MIT memenuhi), repo publik, MFA di SignPath dan GitHub, halaman kebijakan tanda tangan di README dengan kalimat atribusi, hanya menandatangani biner buatan sendiri. Penerbit yang tampil di Windows adalah **SignPath Foundation**, bukan nama pemilik. Permohonan bisa ditolak, prosesnya manual dan butuh beberapa hari. Ada GitHub Action resmi. |
+| **Azure Trusted Signing** (kini bernama Artifact Signing) | Berbayar bulanan; tingkat Basic berkisar US$10 per bulan (angka dari ingatan, halaman harga Microsoft tidak terbaca dalam riset ini: cek dulu) | Butuh langganan Azure dan verifikasi identitas; ketersediaannya untuk perorangan dan negara tertentu terbatas, **belum diverifikasi untuk Indonesia**. Sertifikat jangka pendek diperbarui otomatis. |
+| **Sertifikat OV klasik** | Sekitar US$220 sampai US$440 per tahun lewat reseller (Sectigo/Comodo ±US$219, DigiCert ±US$438) | Sejak Juni 2023 kunci wajib ada di token keras atau HSM cloud (mis. eSigner SSL.com, biasanya biaya tambahan); umur sertifikat maksimal sekitar 15 bulan sejak Maret 2026, jadi diperbarui tiap tahun. Perorangan bisa kesulitan verifikasi organisasi. |
+
+- SmartScreen: menurut dokumentasi Microsoft tidak ada opsi yang memberi kepercayaan instan, termasuk EV. Reputasi menempel pada sertifikat dan tumbuh seiring jumlah unduhan, tetapi file bertanda tangan menampilkan nama penerbit dan tidak mulai dari nol di setiap versi.
+- **Rekomendasi: SignPath Foundation**, karena gratis dan proyek ini memenuhi syaratnya (MIT, publik). Langkah pemilik ada di bagian Code signing README.
+- Langkah di `release.yml` memakai SignPath dan hanya jalan kalau secret `SIGNPATH_API_TOKEN` ada; tanpa itu langkahnya dilewati dengan pesan `notice` dan rilis tetap tanpa tanda tangan. Setelah ditandatangani, hasilnya diperiksa (`Get-AuthenticodeSignature` harus `Valid`) sebelum hash dihitung. Variabel repo yang dibutuhkan: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`. Konfigurasi artefak di SignPath harus menandatangani `CacheSweep.exe` dari zip hasil unggahan. Langkah ini belum teruji (belum ada akun SignPath).
+- Kalau pemilik memilih opsi lain, hanya langkah penandatanganan di `release.yml` yang diganti.
+
 ## 9. Di luar cakupan v1
 
 Penjadwalan otomatis, registry cleaner, uninstall aplikasi, defrag, mengubah setting Windows (hibernasi, pagefile, service). Jangan dibuat.
