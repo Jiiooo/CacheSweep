@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Windows;
 using CacheSweep.App.Localization;
+using CacheSweep.App.Services;
 using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Exploring;
 using CacheSweep.Core.Knowledge;
@@ -34,6 +34,10 @@ public sealed partial class ReportViewModel : ObservableObject
     private readonly IReadOnlyList<CleanupRule> _rules;
     private readonly FolderRemover _remover;
     private readonly Func<bool> _otherRemovalRunning;
+    private readonly IDialogService _dialogs;
+    private readonly string _logDirectory;
+    private readonly string _profile;
+    private readonly long _minBytes;
 
     // The data of the last report, so it can be worded again in another language.
     private List<RuleItemViewModel> _items = [];
@@ -42,8 +46,14 @@ public sealed partial class ReportViewModel : ObservableObject
     private Func<string> _status = () => Text.Get("ReportReady");
 
     public ReportViewModel(Scanner scanner, FolderExplorer explorer, PathExpander expander, PathGuard guard,
-        IReadOnlyList<CleanupRule> rules, AiViewModel ai, FolderRemover remover, Func<bool> otherRemovalRunning)
+        IReadOnlyList<CleanupRule> rules, AiViewModel ai, FolderRemover remover, Func<bool> otherRemovalRunning,
+        IDialogService dialogs, string logDirectory, string? userProfile = null,
+        long minBytes = ReportFolders.DefaultMinBytes)
     {
+        _dialogs = dialogs;
+        _logDirectory = logDirectory;
+        _profile = userProfile ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        _minBytes = minBytes;
         _remover = remover;
         _otherRemovalRunning = otherRemovalRunning;
         _scanner = scanner;
@@ -119,8 +129,7 @@ public sealed partial class ReportViewModel : ObservableObject
             scanning = false;
 
             var exploring = true;
-            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            var root = await _explorer.ExploreAsync(profile, new Progress<ExploreProgress>(p =>
+            var root = await _explorer.ExploreAsync(_profile, new Progress<ExploreProgress>(p =>
             {
                 if (exploring)
                     SetStatus(() => Text.Format("ExplorerScanning",
@@ -130,7 +139,7 @@ public sealed partial class ReportViewModel : ObservableObject
 
             var index = await Task.Run(() => KnowledgeBase.Index(KnowledgeBase.LoadBuiltIn(), _expander),
                 cancellationToken);
-            var folders = ReportFolders.Pick(root, index, results.SelectMany(r => r.Paths));
+            var folders = ReportFolders.Pick(root, index, results.SelectMany(r => r.Paths), _minBytes);
 
             _items = results.Where(r => r.Found && r.TotalBytes > 0)
                 .Select(r => new RuleItemViewModel(r, Environment.IsPrivilegedProcess, _guard))
@@ -241,8 +250,7 @@ public sealed partial class ReportViewModel : ObservableObject
 
             var question = Text.Format("RemoveConfirm",
                 row.Path, Size(check.Bytes), check.FileCount.ToString("N0", Text.Culture));
-            if (MessageBox.Show(question, "CacheSweep", MessageBoxButton.YesNo, MessageBoxImage.Warning,
-                    MessageBoxResult.No) != MessageBoxResult.Yes)
+            if (!_dialogs.Confirm(question, "CacheSweep"))
             {
                 SetStatus(() => Text.Get("ReportDone"));
                 return;
@@ -252,7 +260,7 @@ public sealed partial class ReportViewModel : ObservableObject
             if (moved)
                 Unknown.Remove(row);
             SetStatus(() => Text.Format(moved ? "RemoveDone" : "RemoveFailed", row.Path));
-            CleanLog.WriteMove(row.Path, check.FileCount, check.Bytes, moved, CleanLog.DefaultDirectory,
+            CleanLog.WriteMove(row.Path, check.FileCount, check.Bytes, moved, _logDirectory,
                 DateTimeOffset.Now);
         }
         catch (Exception ex)

@@ -44,6 +44,7 @@ CacheSweep/
       app.manifest      requestedExecutionLevel = asInvoker
   tests/
     CacheSweep.Core.Tests/    xUnit, memakai folder sementara sebagai sandbox
+    CacheSweep.App.Tests/     xUnit, net8.0-windows, tes ViewModel tanpa jendela (Tahap 9)
   docs/screenshots/
   README.md  LICENSE (MIT)  .gitignore (template VisualStudio)
 ```
@@ -293,6 +294,11 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Sumbernya log teks yang sudah ada (bagian 5 aturan 7), jadi tidak ada format log baru dan log versi lama tetap terbaca. Parser ada di `CacheSweep.Core/Cleaning/CleanHistory.cs`: baris tajuk `cleanup finished|cancelled`, baris per aturan (`old-project <path>` berarti proyek lama), dan baris `report folder moved to Recycle Bin|not moved`. Baris yang tidak cocok dilewati, begitu juga baris aturan yang tajuknya tidak sah, sehingga log rusak tidak menghentikan sisanya.
 - "Berhasil" = proses tidak dibatalkan (pembersihan) atau folder benar-benar dipindahkan. Folder yang gagal dipindahkan dihitung 0 byte. Isi Recycle Bin dihitung sebagai dibebaskan saat dipindahkan, padahal ruang baru kembali setelah bin dikosongkan; ini dicatat di README.
 - Bulan ini = bulan kalender sekarang. Tes memakai file log di sandbox, termasuk baris rusak.
+
+**Tahap 9: tes ViewModel** (disetujui pemilik)
+- `tests/CacheSweep.App.Tests` (`net8.0-windows`) menguji `MainViewModel`, `ProjectsViewModel`, `ReportViewModel`, dan riwayat tanpa membuka jendela: kapan perintah Bersihkan/Pindahkan/Cari bisa dijalankan, status sibuk, ganti bahasa, validasi umur proyek (1-36500 hari), dan pengelompokan daftar Laporan.
+- Satu-satunya perubahan di kode aplikasi: dialog (`MessageBox`, pemilih folder) lewat `IDialogService` (`Services/IDialogService.cs`, implementasi WPF `WpfDialogService`), dan konstruktor menerima folder log, file setelan, folder model, aturan, Recycle Bin, profil, dan ambang ukuran. Konstruktor tanpa parameter tetap memakai yang asli.
+- Tes tidak menyentuh data asli: log, setelan, dan model ada di sandbox, Recycle Bin diganti tiruan, profil laporan adalah folder sandbox. `PumpContext` menjalankan laporan progres dan kelanjutan perintah berurutan di satu thread, seperti thread UI. Tes tidak berjalan paralel karena bahasa disimpan di status statis.
 
 ## 9. Di luar cakupan v1
 

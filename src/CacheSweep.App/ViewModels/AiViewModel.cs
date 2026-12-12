@@ -25,10 +25,11 @@ public sealed partial class AiViewModel : ObservableObject
     // Kept as a function so it can be worded again in another language.
     private Func<string>? _message;
 
-    public AiViewModel()
+    /// <param name="modelDirectory">Where the model file lives; null is the real folder.</param>
+    public AiViewModel(string? modelDirectory = null)
     {
         var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        _store = new ModelStore(AiModel.Default, ModelStore.DefaultDirectory, http);
+        _store = new ModelStore(AiModel.Default, modelDirectory ?? ModelStore.DefaultDirectory, http);
         _explainer = new DeviceExplainer(new LlamaRuntime(_store.ModelPath));
         _advisor = new FolderAdvisor(_explainer, AnswerTimeout);
         _isInstalled = _store.IsInstalled;

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using CacheSweep.App.Localization;
+using CacheSweep.App.Services;
 using CacheSweep.Core;
 using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Exploring;
@@ -27,18 +28,35 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly RuleLoadResult _rules;
     private readonly PathGuard _guard;
     private readonly List<RuleItemViewModel> _found = [];
+    private readonly IDialogService _dialogs;
+    private readonly string _settingsPath;
+    private readonly string _logDirectory;
 
     public MainViewModel()
+        : this(new WpfDialogService(), null, null, CleanLog.DefaultDirectory, AppSettings.DefaultPath, null)
     {
+    }
+
+    /// <summary>For tests: everything that touches the real machine can be replaced.</summary>
+    /// <param name="rules">Null loads the built-in rules and rules.user.json.</param>
+    /// <param name="recycleBin">Null uses the real Recycle Bin.</param>
+    /// <param name="modelDirectory">Where the AI model would be; null is the real folder.</param>
+    public MainViewModel(IDialogService dialogs, RuleLoadResult? rules, IRecycleBin? recycleBin,
+        string logDirectory, string settingsPath, string? modelDirectory)
+    {
+        _dialogs = dialogs;
+        _settingsPath = settingsPath;
         var fileSystem = new PhysicalFileSystem();
         var expander = new PathExpander(fileSystem);
-        var recycleBin = new WindowsRecycleBin();
+        recycleBin ??= new WindowsRecycleBin();
         _scanner = new Scanner(fileSystem, expander, recycleBin);
         var guard = _guard = new PathGuard(ProtectedFolders.FromSystem());
-        Explorer = new ExplorerViewModel(new FolderExplorer(fileSystem), expander);
+        var ai = new AiViewModel(modelDirectory);
+        Explorer = new ExplorerViewModel(new FolderExplorer(fileSystem), expander, ai);
         _cleaner = new Cleaner(fileSystem, expander, recycleBin, guard);
-        Projects = new ProjectsViewModel(new ProjectFinder(fileSystem, recycleBin, guard), _cleaner);
-        _rules = RuleLoader.Load(AppContext.BaseDirectory);
+        Projects = new ProjectsViewModel(new ProjectFinder(fileSystem, recycleBin, guard), _cleaner, dialogs, logDirectory);
+        _logDirectory = logDirectory;
+        _rules = rules ?? RuleLoader.Load(AppContext.BaseDirectory);
 
         SetStatus(() => _rules.Warnings.Count > 0
             ? Text.Format("RulesWarning", string.Join("; ", _rules.Warnings.Select(Describe)))
@@ -47,9 +65,9 @@ public sealed partial class MainViewModel : ObservableObject
         Report = new ReportViewModel(_scanner, new FolderExplorer(fileSystem), expander, guard, _rules.Rules, Explorer.Ai,
             new FolderRemover(fileSystem, recycleBin, guard,
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
-            () => IsCleaning || Projects!.IsMoving);
+            () => IsCleaning || Projects!.IsMoving, dialogs, logDirectory);
 
-        History = new HistoryViewModel(CleanLog.DefaultDirectory, () => DateTimeOffset.Now, ExplorerViewModel.Open);
+        History = new HistoryViewModel(logDirectory, () => DateTimeOffset.Now, ExplorerViewModel.Open);
 
         RefreshDisk();
         UpdateSelectedTotal();
@@ -83,7 +101,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         try
         {
-            (AppSettings.Load(AppSettings.DefaultPath) with { Language = language }).Save(AppSettings.DefaultPath);
+            (AppSettings.Load(_settingsPath) with { Language = language }).Save(_settingsPath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -270,7 +288,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             try
             {
-                CleanLog.Write(report, CleanLog.DefaultDirectory, DateTimeOffset.Now);
+                CleanLog.Write(report, _logDirectory, DateTimeOffset.Now);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -293,7 +311,7 @@ public sealed partial class MainViewModel : ObservableObject
         await rescan;
     }
 
-    private static bool Confirm(IReadOnlyList<RuleItemViewModel> items)
+    private bool Confirm(IReadOnlyList<RuleItemViewModel> items)
     {
         var list = string.Join(Environment.NewLine, items.Select(i => $"• {i.Name} ({i.SizeText})"));
         var message = Text.Format("ConfirmClean", Size(items.Sum(i => i.Bytes)), list);
@@ -301,12 +319,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (items.Any(i => i.Rule.Action == CleanAction.EmptyRecycleBin))
             message += Environment.NewLine + Environment.NewLine + Text.Get("ConfirmRecycleBin");
 
-        return MessageBox.Show(
-            message,
-            Text.Get("ConfirmTitle"),
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No) == MessageBoxResult.Yes;
+        return _dialogs.Confirm(message, Text.Get("ConfirmTitle"));
     }
 
     private static string Describe(CleanReport report, long freeBefore, long freeAfter)

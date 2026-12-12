@@ -2,14 +2,13 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Windows;
 using CacheSweep.App.Localization;
+using CacheSweep.App.Services;
 using CacheSweep.Core.Cleaning;
 using CacheSweep.Core.Platform;
 using CacheSweep.Core.Projects;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
 
 namespace CacheSweep.App.ViewModels;
 
@@ -20,14 +19,18 @@ public sealed partial class ProjectsViewModel : ObservableObject
 
     private readonly ProjectFinder _finder;
     private readonly Cleaner _cleaner;
+    private readonly IDialogService _dialogs;
+    private readonly string _logDirectory;
 
     // The age used by the last search; moving checks against the same one.
     private int _searchedDays;
 
-    public ProjectsViewModel(ProjectFinder finder, Cleaner cleaner)
+    public ProjectsViewModel(ProjectFinder finder, Cleaner cleaner, IDialogService dialogs, string logDirectory)
     {
         _finder = finder;
         _cleaner = cleaner;
+        _dialogs = dialogs;
+        _logDirectory = logDirectory;
         SetStatus(() => Text.Get("ProjectsReady"));
         UpdateSelectedTotal();
     }
@@ -93,11 +96,10 @@ public sealed partial class ProjectsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void AddRoot()
     {
-        var dialog = new OpenFolderDialog { Title = Text.Get("ProjectsPickTitle"), Multiselect = true };
-        if (dialog.ShowDialog() != true)
+        if (_dialogs.PickFolders(Text.Get("ProjectsPickTitle")) is not { } picked)
             return;
 
-        foreach (var folder in dialog.FolderNames.Where(f => !Roots.Contains(f, StringComparer.OrdinalIgnoreCase)))
+        foreach (var folder in picked.Where(f => !Roots.Contains(f, StringComparer.OrdinalIgnoreCase)))
             Roots.Add(folder);
 
         ClearResults();
@@ -206,11 +208,11 @@ public sealed partial class ProjectsViewModel : ObservableObject
 
             try
             {
-                CleanLog.Write(report, CleanLog.DefaultDirectory, DateTimeOffset.Now);
+                CleanLog.Write(report, _logDirectory, DateTimeOffset.Now);
                 if (report.SkippedCount > 0)
                 {
                     var moved = summary;
-                    summary = () => moved() + Environment.NewLine + Text.Format("ProjectsSeeLog", CleanLog.DefaultDirectory);
+                    summary = () => moved() + Environment.NewLine + Text.Format("ProjectsSeeLog", _logDirectory);
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -234,19 +236,16 @@ public sealed partial class ProjectsViewModel : ObservableObject
         await search;
     }
 
-    private static bool Confirm(IReadOnlyList<BuildFolderViewModel> items)
+    private bool Confirm(IReadOnlyList<BuildFolderViewModel> items)
     {
         var list = string.Join(
             Environment.NewLine, items.Take(ConfirmListLimit).Select(i => $"• {i.Path} ({i.SizeText})"));
         if (items.Count > ConfirmListLimit)
             list += Environment.NewLine + Text.Format("ProjectsConfirmMore", items.Count - ConfirmListLimit);
 
-        return MessageBox.Show(
+        return _dialogs.Confirm(
             Text.Format("ProjectsConfirm", items.Count, Size(items.Sum(i => i.Bytes)), list),
-            Text.Get("ConfirmTitle"),
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No) == MessageBoxResult.Yes;
+            Text.Get("ConfirmTitle"));
     }
 
     [RelayCommand]

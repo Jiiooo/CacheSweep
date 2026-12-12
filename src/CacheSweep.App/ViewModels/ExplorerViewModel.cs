@@ -22,8 +22,9 @@ public sealed partial class ExplorerViewModel : ObservableObject
     // Kept as a function so it can be worded again in another language.
     private Func<string> _status = () => Text.Get("ExplorerReady");
 
-    public ExplorerViewModel(FolderExplorer explorer, PathExpander expander)
+    public ExplorerViewModel(FolderExplorer explorer, PathExpander expander, AiViewModel? ai = null)
     {
+        Ai = ai ?? new AiViewModel();
         _explorer = explorer;
         _expander = expander;
         Drives = DriveInfo.GetDrives()
@@ -33,7 +34,7 @@ public sealed partial class ExplorerViewModel : ObservableObject
         Ai.GuessesChanged += RefreshRows;
     }
 
-    public AiViewModel Ai { get; } = new();
+    public AiViewModel Ai { get; }
 
     public IReadOnlyList<string> Drives { get; }
     public ObservableCollection<FolderRowViewModel> Rows { get; } = [];

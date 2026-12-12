@@ -183,6 +183,7 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 | `src/CacheSweep.Core` | Rules, scanner, cleaner, folder explorer, knowledge base, AI prompt and model download, and safety guard, without any UI dependency |
 | `src/CacheSweep.App` | WPF interface (MVVM) |
 | `tests/CacheSweep.Core.Tests` | xUnit tests that run in temporary sandbox folders |
+| `tests/CacheSweep.App.Tests` | xUnit tests of the view models (command availability, busy states, language switch, age validation, report lists). Dialogs, the Recycle Bin, logs and settings are replaced by fakes in a sandbox, so no window opens and nothing real is touched |
 
 ## Adding your own rules
 
