@@ -7,8 +7,11 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="LLamaSharp" Version="0.30.0" />
-    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
-    <PackageReference Include="LLamaSharp.Backend.Vulkan.Windows" Version="0.30.0" />
+    <!-- The native llama.cpp libraries are not built into the exe: ExcludeAssets="all" keeps their build props from
+         copying them. build/make-runtime.ps1 packs the same package contents into the runtime zip that the app
+         downloads. Keep the versions in step with AiRuntime. -->
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" ExcludeAssets="all" />
+    <PackageReference Include="LLamaSharp.Backend.Vulkan.Windows" Version="0.30.0" ExcludeAssets="all" />
   </ItemGroup>
 
   <PropertyGroup>

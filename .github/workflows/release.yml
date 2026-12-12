@@ -1,15 +1,61 @@
 name: Release
 
 # Pushing a tag such as v1.5.0 builds, tests and publishes CacheSweep.exe as a GitHub Release.
+# Pushing a tag such as runtime-0.30.0 builds the llama.cpp runtime archive that the app downloads (see README,
+# "AI runtime") and attaches it to a GitHub Release with that tag. The app pins that exact address and hash.
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'runtime-*']
 
 permissions:
   contents: write
 
 jobs:
+  runtime:
+    if: startsWith(github.ref_name, 'runtime-')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Restoring puts the exact LLamaSharp.Backend.* packages in the NuGet cache that make-runtime.ps1 reads.
+      - name: Restore the NuGet packages
+        run: dotnet restore --nologo
+
+      # Windows PowerShell (not pwsh): the zip bytes depend on the edition, and the pin was made with this one.
+      # The script fails when the archive does not match the size and SHA-256 pinned in AiRuntime.cs.
+      - name: Build the runtime archive
+        shell: powershell
+        run: |
+          $version = "${{ github.ref_name }}".Substring('runtime-'.Length)
+          ./build/make-runtime.ps1 -Version $version -OutputDir runtime-out
+
+      - name: Create the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $zip = Get-Item runtime-out/llama-runtime-*-win-x64.zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $notes = @(
+            "llama.cpp runtime for CacheSweep, built from the LLamaSharp.Backend.Cpu and LLamaSharp.Backend.Vulkan.Windows NuGet packages. CacheSweep downloads this file itself; there is no need to download it by hand.",
+            "",
+            "SHA-256 of $($zip.Name):",
+            "",
+            '```',
+            "$hash  $($zip.Name)",
+            '```'
+          ) -join "`n"
+          Set-Content runtime-notes.md $notes -Encoding utf8
+          gh release create $env:TAG $zip.FullName --title "AI runtime $env:TAG" --notes-file runtime-notes.md --verify-tag --latest=false
+
   release:
+    if: startsWith(github.ref_name, 'v')
     runs-on: windows-latest
     timeout-minutes: 40
     env:

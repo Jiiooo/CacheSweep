@@ -125,9 +125,9 @@ The **History** tab reads the plain-text logs in `%LOCALAPPDATA%\CacheSweep\logs
 In the Largest folders tab, a folder that [knowledge.json](src/CacheSweep.Core/knowledge.json) does not explain has an **Explain with AI** button. A language model on your own computer then guesses which program the folder belongs to and what it holds, in the interface language.
 
 - The answer is marked **AI guess, may be wrong**, and local models can be wrong. It is text only: it cannot tick, delete or change anything, and it is not saved.
-- The model is not part of the exe. **Download AI model** asks first, showing size and source, then fetches [Qwen3 4B, Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (about 2.5 GB, Apache 2.0) over HTTPS from a pinned revision into `%LOCALAPPDATA%\CacheSweep\models\`. It can be cancelled and resumed. A file that does not match the pinned SHA-256 is deleted. **Remove model** deletes it. If you used version 1.3, its smaller model is deleted once the new one has been verified.
+- Neither the model nor the llama.cpp libraries are part of the exe, which keeps it small (about 69 MB). **Download AI model** asks first, showing both downloads with their sizes and sources, then fetches the AI runtime (the llama.cpp libraries, about 23 MB, MIT) from a GitHub Release of this repository and [Qwen3 4B, Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF) (about 2.5 GB, Apache 2.0) from a pinned revision, both over HTTPS. The runtime goes to `%LOCALAPPDATA%\CacheSweep\runtime\<version>\` and the model to `%LOCALAPPDATA%\CacheSweep\models\`. Each file is downloaded to a `.part` file and checked against a SHA-256 pinned in the code; one that does not match is deleted. The runtime zip may contain only the expected library names, and any path that leaves the folder rejects it. The model download can be cancelled and resumed. **Remove model** deletes the model and the runtime folder. If you used version 1.3, its smaller model is deleted once the new one has been verified. If you already have the model from an earlier version, only the runtime is offered (**Download AI runtime**) and the model is not downloaded again.
 - It runs on a GPU through Vulkan (NVIDIA, AMD or Intel, with a current graphics driver). If the whole model does not fit in video memory, it uses part of the GPU, and otherwise the CPU. The status line shows which one answered. A GPU with 4 GB is enough for the whole model; on the CPU expect a few gigabytes of RAM and slower answers. On a GTX 1650 an answer takes about 1.5 s (4.5 s the first time), on a Ryzen 5 5600H CPU about 6 s.
-- That download is the app's only use of the network. Guessing runs offline on your computer.
+- These downloads are the app's only use of the network. Guessing runs offline on your computer.
 - The model sees the folder path, the names of its largest subfolders and its size. It never sees file names or contents, and your user name is replaced by `%USERPROFILE%` or `%USERNAME%`.
 - It needs the [Microsoft Visual C++ Redistributable 2015-2022 (x64)](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist), which most PCs already have. The rest of the app does not need it.
 
@@ -189,7 +189,13 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 
 Every push and pull request to `main` is built and tested on GitHub Actions (`.github/workflows/ci.yml`: `dotnet build` and `dotnet test` on `windows-latest`, with the SDK from `global.json`).
 
-Releases are built by GitHub, not by hand. Pushing a tag such as `v1.5.0` runs `.github/workflows/release.yml`: build, tests, `build/publish.ps1`, then a GitHub Release with `CacheSweep.exe` and its SHA-256 in the notes. To check a download, compare `(Get-FileHash .\CacheSweep.exe).Hash` with the notes. A runner has no GPU driver, so the AI runtime check there covers the CPU libraries only.
+Releases are built by GitHub, not by hand. Pushing a tag such as `v1.5.0` runs `.github/workflows/release.yml`: build, tests, `build/publish.ps1`, then a GitHub Release with `CacheSweep.exe` and its SHA-256 in the notes. To check a download, compare `(Get-FileHash .\CacheSweep.exe).Hash` with the notes. `publish.ps1` also builds the runtime archive and checks that the exe loads the libraries from it. A runner has no GPU driver, so that check covers the CPU libraries only.
+
+### AI runtime release
+
+The llama.cpp libraries are published separately, once per LLamaSharp version, as an asset of a GitHub Release with a fixed tag, never "latest": tag `runtime-0.30.0`, asset `llama-runtime-0.30.0-win-x64.zip`. The app pins this exact address, size and SHA-256 in `src/CacheSweep.Core/Ai/AiRuntime.cs`. The zip holds the `noavx`, `avx`, `avx2`, `avx512` and `vulkan` folders (four libraries each, `mtmd.dll` left out), copied unchanged from the `LLamaSharp.Backend.Cpu` and `LLamaSharp.Backend.Vulkan.Windows` NuGet packages by `build/make-runtime.ps1`. Pushing the tag `runtime-0.30.0` makes `release.yml` build the zip with Windows PowerShell and attach it to a release with that tag; the script fails if the zip does not match the pin. To use another LLamaSharp version, update the package versions, build the new zip, change the pin and publish a new `runtime-<version>` tag; older app versions keep using their own tag.
+
+For testing, a *debug* build reads the environment variable `CACHESWEEP_RUNTIME_ZIP` (a path to a locally built zip) instead of the GitHub address. The size and SHA-256 must still match the pin, and release builds ignore the variable.
 
 ## Code signing
 
@@ -254,4 +260,4 @@ If the file cannot be parsed, the app shows a warning and uses the built-in rule
 
 [MIT](LICENSE)
 
-The AI feature uses [LLamaSharp](https://github.com/SciSharp/LLamaSharp) (MIT) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), both included in the exe. The optional model, [Qwen3](https://huggingface.co/Qwen/Qwen3-4B-GGUF) by the Qwen team, is licensed under Apache 2.0 and downloaded separately.
+The AI feature uses [LLamaSharp](https://github.com/SciSharp/LLamaSharp) (MIT) and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), LLamaSharp is included in the exe; the llama.cpp libraries are downloaded with the AI runtime. The optional model, [Qwen3](https://huggingface.co/Qwen/Qwen3-4B-GGUF) by the Qwen team, is licensed under Apache 2.0 and downloaded separately.

@@ -130,20 +130,19 @@ Folder bisa dikembalikan dari Recycle Bin. Kalau Windows bertanya apakah mau men
     <value>Model AI {0} siap. Berjalan offline.</value>
   </data>
   <data name="AiDownloadConfirm" xml:space="preserve">
-    <value>Unduh model AI {0}?
+    <value>Unduh berkas AI berikut?
 
-Ukuran: {1}
-Sumber: {2}
-Lisensi: {3}
-Disimpan di: {4}
+{0}
+Total: {1}
+Disimpan di: {2}
 
 Hanya unduhan ini yang memakai internet.</value>
   </data>
   <data name="AiDownloading" xml:space="preserve">
-    <value>Mengunduh model: {0} dari {1}</value>
+    <value>Mengunduh: {0} dari {1}</value>
   </data>
   <data name="AiVerifying" xml:space="preserve">
-    <value>Memeriksa berkas model...</value>
+    <value>Memeriksa berkas yang diunduh...</value>
   </data>
   <data name="AiDownloadCancelled" xml:space="preserve">
     <value>Unduhan dibatalkan. Bagian yang sudah ada disimpan untuk dilanjutkan.</value>
@@ -155,12 +154,22 @@ Hanya unduhan ini yang memakai internet.</value>
     <value>Unduhan gagal: {0}</value>
   </data>
   <data name="AiRemoveConfirm" xml:space="preserve">
-    <value>Hapus model AI dari komputer ini?
+    <value>Hapus model AI dan runtime-nya dari komputer ini?
 
-{0}</value>
+{0}
+{1}</value>
   </data>
   <data name="AiRemoveFailed" xml:space="preserve">
-    <value>Model tidak bisa dihapus: {0}</value>
+    <value>Berkas AI tidak bisa dihapus: {0}</value>
+  </data>
+  <data name="AiDownloadRuntime" xml:space="preserve">
+    <value>Unduh runtime AI (~{0})</value>
+  </data>
+  <data name="AiDownloadItem" xml:space="preserve">
+    <value>- {0} ({1}) dari {2}, lisensi: {3}</value>
+  </data>
+  <data name="AiNeedRuntime" xml:space="preserve">
+    <value>Model AI sudah terpasang, tetapi runtime AI (library llama.cpp) belum. Unduh untuk memakai AI.</value>
   </data>
   <data name="AiThinking" xml:space="preserve">
     <value>AI sedang menebak isi {0}...</value>

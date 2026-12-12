@@ -15,20 +15,30 @@ namespace CacheSweep.App.Ai;
 /// loaded on first use and stays in memory until <see cref="UnloadAsync"/>. Calls are not thread safe;
 /// <see cref="DeviceExplainer"/> makes them one at a time.
 /// </summary>
-public sealed class LlamaRuntime(string modelPath) : IModelRuntime
+public sealed class LlamaRuntime(string modelPath, string runtimeDirectory) : IModelRuntime
 {
     private const uint ContextSize = 2048;
     private const int MaxTokens = 180;
     private const string EndOfTurn = "<|im_end|>";
 
-    private static readonly Lazy<NativeLibraries> Native = new(LoadNativeLibraries);
-
+    private readonly object _nativeLock = new();
+    private NativeLibraries? _native;
     private LLamaWeights? _weights;
     private int _loadedLayers;
 
     private sealed record NativeLibraries(bool Vulkan, string? Gpu);
 
-    public string? FindGpu() => Native.Value.Gpu;
+    // Not a Lazy: a failure (the runtime was not downloaded yet) must not be remembered.
+    private NativeLibraries Native
+    {
+        get
+        {
+            lock (_nativeLock)
+                return _native ??= LoadNativeLibraries(runtimeDirectory);
+        }
+    }
+
+    public string? FindGpu() => Native.Gpu;
 
     public Task UnloadAsync()
     {
@@ -38,14 +48,14 @@ public sealed class LlamaRuntime(string modelPath) : IModelRuntime
     }
 
     /// <summary>
-    /// Loads the native llama.cpp libraries; used to check a published exe. On a computer with Vulkan,
-    /// the GPU libraries have to load too.
+    /// Loads the native llama.cpp libraries from a runtime folder; used to check a build. On a computer
+    /// with Vulkan, the GPU libraries have to load too.
     /// </summary>
-    public static bool CanLoadRuntime()
+    public static bool CanLoadRuntime(string runtimeDirectory)
     {
         try
         {
-            var libraries = Native.Value;
+            var libraries = new LlamaRuntime("", runtimeDirectory).Native;
             return NativeApi.llama_max_devices() > 0
                    && (libraries.Vulkan || !NativeLibrary.TryLoad("vulkan-1.dll", out _));
         }
@@ -58,22 +68,16 @@ public sealed class LlamaRuntime(string modelPath) : IModelRuntime
     // On .NET 8 LLamaSharp does not look for the CPU variants itself, so the libraries are loaded here
     // by full path, dependencies first. Its P/Invoke calls then bind to the modules already loaded.
     // The Vulkan build differs only in ggml, llama and the extra ggml-vulkan, and it still needs a CPU
-    // variant. A loaded set cannot be swapped, so the choice is made once.
-    private static NativeLibraries LoadNativeLibraries()
+    // variant. A loaded set cannot be swapped, so the choice is made once. The libraries come from the
+    // downloaded runtime folder (see RuntimeStore), not from the exe.
+    private static NativeLibraries LoadNativeLibraries(string native)
     {
         var variant = Avx512F.IsSupported && Avx512BW.IsSupported ? "avx512"
             : Avx2.IsSupported ? "avx2"
             : Avx.IsSupported ? "avx"
             : "noavx";
-        var relative = Path.Combine("runtimes", "win-x64", "native");
-
-        // A single-file exe unpacks its native libraries to a temporary folder, not next to the exe.
-        var roots = (AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") as string ?? "")
-            .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Prepend(AppContext.BaseDirectory);
-        var native = roots.Select(root => Path.Combine(root, relative))
-                         .FirstOrDefault(d => File.Exists(Path.Combine(d, variant, "llama.dll")))
-                     ?? throw new DllNotFoundException("The llama.cpp libraries are missing.");
+        if (!File.Exists(Path.Combine(native, variant, "llama.dll")))
+            throw new DllNotFoundException("The llama.cpp libraries are missing.");
 
         var cpu = Path.Combine(native, variant);
         var vulkan = Path.Combine(native, "vulkan");
@@ -139,7 +143,7 @@ public sealed class LlamaRuntime(string modelPath) : IModelRuntime
 
     public async Task<string> RunAsync(int gpuLayers, FolderQuestion question, CancellationToken cancellationToken)
     {
-        _ = Native.Value;
+        _ = Native;
         var parameters = new ModelParams(modelPath)
         {
             ContextSize = ContextSize,

@@ -51,7 +51,7 @@ public sealed partial class MainViewModel : ObservableObject
         recycleBin ??= new WindowsRecycleBin();
         _scanner = new Scanner(fileSystem, expander, recycleBin);
         var guard = _guard = new PathGuard(ProtectedFolders.FromSystem());
-        var ai = new AiViewModel(modelDirectory);
+        var ai = new AiViewModel(modelDirectory, dialogs);
         Explorer = new ExplorerViewModel(new FolderExplorer(fileSystem), expander, ai);
         _cleaner = new Cleaner(fileSystem, expander, recycleBin, guard);
         Projects = new ProjectsViewModel(new ProjectFinder(fileSystem, recycleBin, guard), _cleaner, dialogs, logDirectory);

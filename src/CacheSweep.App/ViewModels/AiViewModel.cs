@@ -1,8 +1,8 @@
 using System.IO;
 using System.Net.Http;
-using System.Windows;
 using CacheSweep.App.Ai;
 using CacheSweep.App.Localization;
+using CacheSweep.App.Services;
 using CacheSweep.Core.Ai;
 using CacheSweep.Core.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,7 +15,9 @@ public sealed partial class AiViewModel : ObservableObject
 {
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(120);
 
+    private readonly AiSetup _setup;
     private readonly ModelStore _store;
+    private readonly IDialogService _dialogs;
     private readonly DeviceExplainer _explainer;
     private readonly FolderAdvisor _advisor;
 
@@ -25,14 +27,33 @@ public sealed partial class AiViewModel : ObservableObject
     // Kept as a function so it can be worded again in another language.
     private Func<string>? _message;
 
-    /// <param name="modelDirectory">Where the model file lives; null is the real folder.</param>
-    public AiViewModel(string? modelDirectory = null)
+    /// <param name="modelDirectory">Where the model file lives; null is the real folder. The runtime goes in
+    /// a "runtime" folder next to it.</param>
+    public AiViewModel(string? modelDirectory = null, IDialogService? dialogs = null, HttpClient? http = null)
     {
-        var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-        _store = new ModelStore(AiModel.Default, modelDirectory ?? ModelStore.DefaultDirectory, http);
-        _explainer = new DeviceExplainer(new LlamaRuntime(_store.ModelPath));
+        _dialogs = dialogs ?? new WpfDialogService();
+        http ??= new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        var models = modelDirectory ?? ModelStore.DefaultDirectory;
+        var runtimeRoot = modelDirectory is null
+            ? RuntimeStore.DefaultRoot
+            : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(modelDirectory)) ?? models, "runtime");
+        _store = new ModelStore(AiModel.Default, models, http);
+        var runtime = new RuntimeStore(PinnedRuntime(), runtimeRoot, http);
+        _setup = new AiSetup(_store, runtime);
+        _explainer = new DeviceExplainer(new LlamaRuntime(_store.ModelPath, runtime.Folder));
         _advisor = new FolderAdvisor(_explainer, AnswerTimeout);
-        _isInstalled = _store.IsInstalled;
+        _isInstalled = _setup.IsReady;
+    }
+
+    // In a debug build the environment variable CACHESWEEP_RUNTIME_ZIP can name a locally built archive. Only the
+    // address changes: its size and SHA-256 still have to match the pinned ones. A release build ignores it.
+    private static AiRuntime PinnedRuntime()
+    {
+#if DEBUG
+        if (Environment.GetEnvironmentVariable("CACHESWEEP_RUNTIME_ZIP") is { Length: > 0 } local && File.Exists(local))
+            return AiRuntime.Default with { Url = new Uri(Path.GetFullPath(local)) };
+#endif
+        return AiRuntime.Default;
     }
 
     /// <summary>A guess appeared, so the rows have to read it again.</summary>
@@ -57,11 +78,15 @@ public sealed partial class AiViewModel : ObservableObject
 
     public bool IsBusy => IsDownloading || IsExplaining;
     public bool CanDownloadModel => !IsInstalled && !IsDownloading;
-    public bool CanRemoveModel => (IsInstalled || _store.PartialBytes > 0 || _store.HasReplacedModel) && !IsBusy;
-    public string DownloadText => Text.Format("AiDownload", Size(_store.Model.SizeBytes));
+    public bool CanRemoveModel => _setup.HasFiles && !IsBusy;
+
+    /// <summary>Only the runtime is offered when the model is already on disk.</summary>
+    public string DownloadText => Text.Format(
+        _store.IsInstalled ? "AiDownloadRuntime" : "AiDownload", Size(_setup.MissingBytes));
 
     public string State => _message?.Invoke()
-        ?? (IsInstalled ? Ready() : Text.Get(_store.HasReplacedModel ? "AiOldModel" : "AiNotInstalled"));
+        ?? (IsInstalled ? Ready()
+            : Text.Get(_store.IsInstalled ? "AiNeedRuntime" : _store.HasReplacedModel ? "AiOldModel" : "AiNotInstalled"));
 
     private string Ready()
     {
@@ -90,14 +115,17 @@ public sealed partial class AiViewModel : ObservableObject
     [RelayCommand(IncludeCancelCommand = true, CanExecute = nameof(CanDownloadModel))]
     private async Task DownloadAsync(CancellationToken cancellationToken)
     {
-        var model = _store.Model;
-        if (!Confirm(Text.Format("AiDownloadConfirm",
-                model.Name, Size(model.SizeBytes), model.Url.Host, model.License, _store.ModelPath)))
+        var items = _setup.Missing;
+        var list = string.Join(Environment.NewLine, items.Select(i =>
+            Text.Format("AiDownloadItem", i.Name, Size(i.SizeBytes), i.Host, i.License)));
+        var folders = string.Join(Environment.NewLine, items.Select(i =>
+            i.Part == AiPart.Runtime ? _setup.Runtime.Folder : _store.ModelPath));
+        if (!_dialogs.Confirm(Text.Format("AiDownloadConfirm", list, Size(_setup.MissingBytes), folders), "CacheSweep"))
             return;
 
         IsDownloading = true;
         Percent = 0;
-        var progress = new Progress<ModelDownloadProgress>(p =>
+        var progress = new Progress<AiSetupProgress>(p =>
         {
             // Reports are posted to the UI thread, so a late one can arrive after the download has ended.
             if (!IsDownloading)
@@ -111,7 +139,7 @@ public sealed partial class AiViewModel : ObservableObject
         Func<string>? result = null;
         try
         {
-            await Task.Run(() => _store.DownloadAsync(progress, cancellationToken), cancellationToken);
+            await Task.Run(() => _setup.DownloadAsync(progress, cancellationToken), cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -121,34 +149,40 @@ public sealed partial class AiViewModel : ObservableObject
         {
             result = () => Text.Get("AiVerifyFailed");
         }
+        catch (RuntimeArchiveException ex)
+        {
+            result = () => Text.Format("AiDownloadFailed", ex.Message);
+        }
         catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
         {
             result = () => Text.Format("AiDownloadFailed", ex.Message);
         }
 
         IsDownloading = false;
-        IsInstalled = _store.IsInstalled;
+        IsInstalled = _setup.IsReady;
+        Refresh();
         Say(result);
     }
 
     [RelayCommand(CanExecute = nameof(CanRemoveModel))]
     private async Task RemoveAsync()
     {
-        if (!Confirm(Text.Format("AiRemoveConfirm", _store.ModelPath)))
+        if (!_dialogs.Confirm(Text.Format("AiRemoveConfirm", _store.ModelPath, _setup.Runtime.Folder), "CacheSweep"))
             return;
 
         Func<string>? result = null;
         try
         {
             await _explainer.UnloadAsync();
-            _store.Remove();
+            _setup.Remove();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             result = () => Text.Format("AiRemoveFailed", ex.Message);
         }
 
-        IsInstalled = _store.IsInstalled;
+        IsInstalled = _setup.IsReady;
+        Refresh();
         Say(result);
     }
 
@@ -202,10 +236,6 @@ public sealed partial class AiViewModel : ObservableObject
         Say(result);
         GuessesChanged?.Invoke();
     }
-
-    private static bool Confirm(string question) =>
-        MessageBox.Show(question, "CacheSweep", MessageBoxButton.YesNo, MessageBoxImage.Question,
-            MessageBoxResult.No) == MessageBoxResult.Yes;
 
     private static string Size(long bytes) => SizeFormatter.Format(bytes, Text.Culture);
 }

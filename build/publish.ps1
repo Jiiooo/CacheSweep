@@ -20,10 +20,24 @@ finally {
 $exe = Get-Item (Join-Path $output 'CacheSweep.exe')
 Write-Output ('{0}  ({1:N1} MB)' -f $exe.FullName, ($exe.Length / 1MB))
 
-# The native llama.cpp libraries must also load from inside the single file. Without vulkan-1.dll (a CI
-# runner has no GPU driver) the app uses the CPU libraries only, so only those are checked.
-$vulkan = [bool](Get-Command vulkan-1.dll -ErrorAction SilentlyContinue)
-Write-Output ('Vulkan driver present: {0}' -f $vulkan)
-$check = Start-Process $exe.FullName -ArgumentList '--check-ai-runtime' -Wait -PassThru
-if ($check.ExitCode -ne 0) { throw 'The AI runtime does not load from the published exe.' }
-Write-Output 'AI runtime loads.'
+# The llama.cpp libraries are not in the exe: the app downloads them as a runtime archive. This builds that
+# archive from the NuGet packages (and checks it against the pin in AiRuntime.cs), unpacks it like the app
+# does, and checks that the exe can load the libraries from it. Without vulkan-1.dll (a CI runner has no GPU
+# driver) the app uses the CPU libraries only, so only those are checked.
+$work = Join-Path ([IO.Path]::GetTempPath()) ('cachesweep-runtime-' + [guid]::NewGuid().ToString('N'))
+try {
+    # Windows PowerShell, because the archive bytes (and so its SHA-256) depend on the edition.
+    powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'make-runtime.ps1') -OutputDir $work
+    if ($LASTEXITCODE -ne 0) { throw 'The runtime archive could not be built.' }
+    $folder = Join-Path $work 'unpacked'
+    Expand-Archive (Join-Path $work 'llama-runtime-*-win-x64.zip') $folder
+
+    $vulkan = [bool](Get-Command vulkan-1.dll -ErrorAction SilentlyContinue)
+    Write-Output ('Vulkan driver present: {0}' -f $vulkan)
+    $check = Start-Process $exe.FullName -ArgumentList '--check-ai-runtime', ('"{0}"' -f $folder) -Wait -PassThru
+    if ($check.ExitCode -ne 0) { throw 'The AI runtime does not load.' }
+    Write-Output 'AI runtime loads from the runtime archive.'
+}
+finally {
+    if (Test-Path $work) { Remove-Item $work -Recurse -Force }
+}

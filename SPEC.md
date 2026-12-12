@@ -34,7 +34,7 @@ CacheSweep/
       Exploring/        penjelajah folder terbesar (hanya baca)
       Reporting/        pemilihan folder untuk tab Laporan
       Knowledge/        pemuat knowledge.json
-      Ai/               model terpin, unduhan, prompt, IFolderExplainer
+      Ai/               model dan runtime terpin, unduhan, prompt, IFolderExplainer
       Platform/         P/Invoke (Recycle Bin, cek Admin), path expander
       rules.json        daftar aturan bawaan (EmbeddedResource)
       knowledge.json    penjelasan folder terkenal (EmbeddedResource)
@@ -266,7 +266,7 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - **Alasan Vulkan, bukan CUDA:** paket NuGet Vulkan ±17 MB sedangkan CUDA 12 ±228 MB; Vulkan jalan di NVIDIA, AMD, dan Intel hanya dengan driver grafis, tanpa runtime CUDA; di GTX 1650 sudah cukup cepat. CUDA tidak diukur di sini.
 - **Urutan perangkat** (`Ai/DeviceExplainer.cs`): semua layer di GPU, lalu 24 layer, lalu CPU. Pindah ke langkah berikutnya kalau memuat atau menjalankan model gagal; langkah yang berhasil dipakai terus sampai model dilepas. Tanpa Vulkan atau GPU langsung CPU. GPU diskret didahulukan dari GPU terintegrasi (llama.cpp hanya memakai GPU terintegrasi kalau tidak ada yang diskret). UI menampilkan perangkat yang dipakai setelah jawaban pertama. Driver yang crash di dalam proses tidak bisa ditangkap, dan Windows bisa meminjamkan RAM biasa ke GPU, sehingga VRAM yang penuh kadang membuat jawaban lambat alih-alih gagal. Pindah langkah hanya diuji dengan runtime tiruan.
 - **Migrasi:** file `Qwen3-0.6B-Q8_0.gguf` tidak pernah dimuat. Ia dihapus setelah model baru lolos verifikasi, atau lewat **Hapus model**. Hanya file bernama itu (dan `.part`-nya) di folder model.
-- Model tidak dibundel di exe. Diunduh sekali setelah dialog persetujuan (ukuran, sumber, lisensi) ke `%LOCALAPPDATA%\CacheSweep\models\`, lewat file `.part`, bisa dibatalkan dan dilanjutkan, lalu diverifikasi SHA-256. Tidak cocok: dihapus. Ada tombol **Hapus model**. Unduhan ini satu-satunya akses jaringan aplikasi.
+- Model tidak dibundel di exe. Diunduh sekali setelah dialog persetujuan (ukuran, sumber, lisensi) ke `%LOCALAPPDATA%\CacheSweep\models\`, lewat file `.part`, bisa dibatalkan dan dilanjutkan, lalu diverifikasi SHA-256. Tidak cocok: dihapus. Ada tombol **Hapus model**. Unduhan model dan runtime (Tahap 12) adalah satu-satunya akses jaringan aplikasi.
 - Prompt hanya berisi path folder, maksimal 12 nama subfolder terbesar, dan ukuran. Tidak ada nama atau isi file. Profil pengguna diganti `%USERPROFILE%`, nama pengguna di tempat lain diganti `%USERNAME%`.
 - Seluruh prompt ditulis dalam bahasa jawabannya, karena dengan instruksi berbahasa Inggris model kecil cenderung kembali ke Inggris. Tanda markdown dibuang dari jawaban.
 - Hasil uji dengan model asli di laptop pemilik, folder `.gradle` (waktu pertama termasuk memuat model):
@@ -281,7 +281,7 @@ Kerjakan berurutan. Setiap tahap: build tanpa warning baru, semua tes lulus, com
 - Model dimuat saat pertama dipakai, berjalan di thread latar, bisa dibatalkan, jawaban maksimal 180 token / 600 karakter, batas waktu 120 detik, dalam bahasa UI.
 - Jawaban AI selalu ReviewOnly, diberi label "Tebakan AI, bisa salah", hanya teks: tidak punya jalur hapus, tidak bisa mencentang, tidak disimpan, tidak pernah jadi aturan.
 - Perlu Microsoft Visual C++ Redistributable 2015-2022 (x64) di komputer pengguna; tanpanya hanya fitur AI yang gagal, dengan pesan yang jelas.
-- `build/publish.ps1` memeriksa bahwa library native, termasuk Vulkan kalau komputer punya `vulkan-1.dll`, termuat dari exe single-file (`--check-ai-runtime`). Exe: 68,6 MB tanpa AI, 77,0 MB dengan CPU saja, 93,3 MB dengan Vulkan.
+- `build/publish.ps1` memeriksa bahwa library native, termasuk Vulkan kalau komputer punya `vulkan-1.dll`, termuat dari exe single-file (`--check-ai-runtime`). Sejak Tahap 12 library native tidak ada di exe (69,5 MB); `--check-ai-runtime <folder>` memeriksa bahwa library termuat dari folder runtime. Sebelumnya: 68,6 MB tanpa AI, 93,3 MB dengan Vulkan.
 
 **Tahap 7: laporan otomatis** (disetujui pemilik, selesai)
 - Tab **Laporan**: satu tombol memeriksa semua aturan lalu folder di `%USERPROFILE%` (ukuran 500 MB ke atas). Hanya baca.
@@ -319,6 +319,22 @@ Aplikasi dan CI tidak pernah membuat akun, membeli, atau menyimpan kredensial. R
 - **Rekomendasi: SignPath Foundation**, karena gratis dan proyek ini memenuhi syaratnya (MIT, publik). Langkah pemilik ada di bagian Code signing README.
 - Langkah di `release.yml` memakai SignPath dan hanya jalan kalau secret `SIGNPATH_API_TOKEN` ada; tanpa itu langkahnya dilewati dengan pesan `notice` dan rilis tetap tanpa tanda tangan. Setelah ditandatangani, hasilnya diperiksa (`Get-AuthenticodeSignature` harus `Valid`) sebelum hash dihitung. Variabel repo yang dibutuhkan: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`. Konfigurasi artefak di SignPath harus menandatangani `CacheSweep.exe` dari zip hasil unggahan. Langkah ini belum teruji (belum ada akun SignPath).
 - Kalau pemilik memilih opsi lain, hanya langkah penandatanganan di `release.yml` yang diganti.
+
+**Tahap 12: exe lebih kecil, runtime llama.cpp diunduh** (disetujui pemilik)
+Exe turun dari 93,4 MB menjadi 69,5 MB tanpa pasang apa pun dan tanpa trimming atau framework-dependent (keduanya ditolak pemilik).
+- **`mtmd.dll` dibuang.** Itu library multimodal LLamaSharp yang tidak dipakai CacheSweep. Terbukti: dengan runtime tanpa `mtmd.dll`, `llama.dll` termuat (cek publish) dan model menjawab di GPU dan CPU.
+- **Library llama.cpp tidak ada di exe.** Paket `LLamaSharp.Backend.Cpu` dan `LLamaSharp.Backend.Vulkan.Windows` 0.30.0 tetap `PackageReference` dengan `ExcludeAssets="all"` (versi terpin dan tersedia untuk `build/make-runtime.ps1`), tetapi props-nya tidak menyalin DLL. LLamaSharp yang terkelola tetap di exe.
+- **Runtime = satu zip** `llama-runtime-0.30.0-win-x64.zip` (23.274.298 byte), dibuat `build/make-runtime.ps1` dari isi paket NuGet apa adanya: folder `noavx`, `avx`, `avx2`, `avx512` (masing-masing `ggml-base`, `ggml-cpu`, `ggml`, `llama`) dan `vulkan` (`ggml-base`, `ggml-vulkan`, `ggml`, `llama`), tanpa `mtmd.dll`. Entri terurut dan berstempel waktu tetap, jadi SHA-256 stabil; skrip harus dijalankan di Windows PowerShell 5.1 (hasil `pwsh` berbeda) dan gagal kalau zip tidak cocok dengan pin.
+- **Pin di kode** (`Core/Ai/AiRuntime.cs`, seperti `AiModel`): URL `https://github.com/Jiiooo/CacheSweep/releases/download/runtime-0.30.0/llama-runtime-0.30.0-win-x64.zip`, ukuran, dan SHA-256 `29d3931acd01ee83c0030f664bd48ffc3f89a8e6f88730744414c08ce1d20eb5`. Tag tetap `runtime-<versi LLamaSharp>`, bukan "latest". Satu tag dibuat sekali per versi LLamaSharp; versi aplikasi lama tetap memakai tag-nya sendiri.
+- **Rilis runtime:** `release.yml` juga jalan untuk tag `runtime-*`: restore NuGet, `make-runtime.ps1` di Windows PowerShell, lalu membuat GitHub Release bertag itu berisi zip.
+- **Unduh:** tombol **Unduh model AI** mengunduh runtime dulu lalu model, hanya yang belum ada (`AiSetup`). Dialog konfirmasi menampilkan setiap berkas dengan ukuran dan sumbernya, total, dan folder tujuan. Pengguna lama yang sudah punya model hanya ditawari **Unduh runtime AI (~23,3 MB)**; model tidak diunduh ulang. Runtime diunduh ke `.part`, SHA-256 diperiksa (tidak cocok: dihapus), lalu diekstrak ke `%LOCALAPPDATA%\CacheSweep\runtime\0.30.0\` lewat folder staging yang diganti namanya setelah lengkap. Zip ditolak seluruhnya, sebelum ada yang ditulis, kalau ada entri dengan path absolut, `..`, atau drive; nama berkas di luar daftar; nama ganda; atau ada berkas yang hilang. Hanya HTTPS.
+- **Hapus model** menghapus model dan folder runtime-nya (folder versi, staging, `.part`, lalu folder `runtime` kalau kosong). Hanya folder milik aplikasi.
+- **Memuat:** `LlamaRuntime` memuat dari folder runtime lewat pemuat eksplisit yang sama (varian CPU yang cocok, ditambah Vulkan bila `vulkan-1.dll` ada) dan urutan GPU → sebagian → CPU tidak berubah. Kegagalan memuat tidak diingat, jadi runtime yang baru diunduh langsung terpakai tanpa restart.
+- **`build/publish.ps1`** membangun zip dari cache NuGet, mencocokkannya dengan pin, membukanya, dan menjalankan `CacheSweep.exe --check-ai-runtime <folder>`.
+- **Uji lokal:** build *debug* membaca variabel lingkungan `CACHESWEEP_RUNTIME_ZIP` (path zip lokal) sebagai pengganti alamat GitHub. Hanya alamat yang diganti; ukuran dan SHA-256 tetap harus cocok dengan pin. Build Release mengabaikannya (kode file-lokal di `RuntimeStore` ada di `#if DEBUG`).
+- **Hasil uji di laptop pemilik** (model asli, zip lokal, folder `.gradle`): ekstraksi 20 berkas; GPU penuh di GTX 1650, 9,0 d pertama dan 1,5 d berikutnya; CPU (tanpa folder `vulkan`) 8,5 d dan 5,4 d. Jawaban sama dengan sebelumnya.
+- **Belum terverifikasi:** unduhan nyata dari GitHub dan jalannya `release.yml` untuk tag `runtime-*`; keduanya baru bisa setelah pemilik mendorong tag. Byte zip dari Windows PowerShell di runner GitHub harus sama dengan yang dibuat di laptop; kalau tidak, langkah rilis gagal dengan pesan jelas dan pin diperbarui.
+- Tes: `RuntimeTests` (Core) dan `AiViewModelTests` (App) dengan zip palsu di sandbox: hash salah ditolak dan dihapus, zip-slip, nama tak dikenal, berkas hilang, hanya HTTPS, hanya runtime yang ditawarkan saat model ada, dan hapus menghapus keduanya.
 
 ## 9. Di luar cakupan v1
 

@@ -9,10 +9,10 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
-        // Used by build/publish.ps1: loads the native llama.cpp libraries from the published exe, then exits.
-        if (e.Args is ["--check-ai-runtime"])
+        // Used by build/publish.ps1: loads the native llama.cpp libraries from the given runtime folder, then exits.
+        if (e.Args is ["--check-ai-runtime", var runtimeFolder])
         {
-            Shutdown(Ai.LlamaRuntime.CanLoadRuntime() ? 0 : 1);
+            Shutdown(Ai.LlamaRuntime.CanLoadRuntime(runtimeFolder) ? 0 : 1);
             return;
         }
 

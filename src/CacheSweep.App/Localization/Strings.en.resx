@@ -130,20 +130,19 @@ They can be restored from the Recycle Bin. If Windows asks whether to delete per
     <value>AI model {0} is ready. It runs offline.</value>
   </data>
   <data name="AiDownloadConfirm" xml:space="preserve">
-    <value>Download the AI model {0}?
+    <value>Download the AI files?
 
-Size: {1}
-Source: {2}
-License: {3}
-Saved to: {4}
+{0}
+Total: {1}
+Saved to: {2}
 
 This download is the only use of the internet.</value>
   </data>
   <data name="AiDownloading" xml:space="preserve">
-    <value>Downloading model: {0} of {1}</value>
+    <value>Downloading: {0} of {1}</value>
   </data>
   <data name="AiVerifying" xml:space="preserve">
-    <value>Verifying the model file...</value>
+    <value>Verifying the downloaded files...</value>
   </data>
   <data name="AiDownloadCancelled" xml:space="preserve">
     <value>Download cancelled. The part already received is kept to continue later.</value>
@@ -155,12 +154,22 @@ This download is the only use of the internet.</value>
     <value>Download failed: {0}</value>
   </data>
   <data name="AiRemoveConfirm" xml:space="preserve">
-    <value>Remove the AI model from this computer?
+    <value>Remove the AI model and its runtime from this computer?
 
-{0}</value>
+{0}
+{1}</value>
   </data>
   <data name="AiRemoveFailed" xml:space="preserve">
-    <value>The model could not be removed: {0}</value>
+    <value>The AI files could not be removed: {0}</value>
+  </data>
+  <data name="AiDownloadRuntime" xml:space="preserve">
+    <value>Download AI runtime (~{0})</value>
+  </data>
+  <data name="AiDownloadItem" xml:space="preserve">
+    <value>- {0} ({1}) from {2}, license: {3}</value>
+  </data>
+  <data name="AiNeedRuntime" xml:space="preserve">
+    <value>The AI model is installed, but the AI runtime (the llama.cpp libraries) is not. Download it to use the AI.</value>
   </data>
   <data name="AiThinking" xml:space="preserve">
     <value>The AI is guessing about {0}...</value>
