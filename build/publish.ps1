@@ -12,7 +12,10 @@ if (Test-Path $output) {
 
 Push-Location $root   # global.json selects the SDK
 try {
-    $versionArgs = if ($Version) { @("-p:Version=$Version") } else { @() }
+    # Assigned in two steps: an 'if' expression unrolls a one-item array into a string, and
+    # splatting a string passes its characters one by one.
+    $versionArgs = @()
+    if ($Version) { $versionArgs += "-p:Version=$Version" }
     dotnet publish 'src/CacheSweep.App/CacheSweep.App.csproj' -p:PublishProfile=win-x64 -c Release --nologo @versionArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
 }
