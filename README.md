@@ -148,7 +148,7 @@ The pictures show made-up demo data. They are retaken from the published exe by 
 Scanning only reads. Nothing is removed until you tick items, press **Clean** and confirm, and every single removal is checked again right before it happens.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[rules.json<br/>+ rules.user.json] --> B[Scan<br/>read-only]
     B --> C[Results by category<br/>size and safety level]
     C --> D{You tick items<br/>and confirm}
