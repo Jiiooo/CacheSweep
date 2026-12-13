@@ -6,11 +6,21 @@ A Windows desktop app that finds and cleans caches and junk files, including the
 
 The user interface is available in **English and Indonesian**. Built with C#, .NET 8 and WPF.
 
-![CacheSweep scanning and showing results](docs/screenshots/demo.gif)
+![A tour of CacheSweep: scanning caches, old projects, largest folders with an AI guess, the report and the history](docs/screenshots/demo.gif)
 
 | Light | Dark |
 |---|---|
 | ![Light theme](docs/screenshots/light.png) | ![Dark theme](docs/screenshots/dark.png) |
+
+| Old projects | Largest folders |
+|---|---|
+| ![Old projects tab](docs/screenshots/projects.png) | ![Largest folders tab with knowledge base explanations and a cached AI guess](docs/screenshots/explorer.png) |
+
+| Report | History |
+|---|---|
+| ![Report tab](docs/screenshots/report.png) | ![History tab](docs/screenshots/history.png) |
+
+The pictures show made-up demo data.
 
 ## Download
 
@@ -188,6 +198,8 @@ powershell -ExecutionPolicy Bypass -File build/publish.ps1
 Add `-Version 1.7.0` to stamp the assembly version (the release workflow does this from the tag).
 
 `build/make-icon.ps1` regenerates the application icon and `docs/icon.png`.
+
+`build/make-screenshots.ps1` retakes the README screenshots and the demo GIF from the published exe with UI Automation (the GIF needs Python with Pillow). It runs the app in a throwaway profile (`C:\DemoProfile` and `D:\DemoProjects`, removed afterwards), so your caches, settings, logs and AI cache are not read or changed, and nothing is cleaned or moved. For the AI shots pass `-RuntimeZip` with a zip from `build/make-runtime.ps1`; the model must already be downloaded. `-DebugExe` also saves a picture of the update banner to the frames folder.
 
 ### Layout
 

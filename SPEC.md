@@ -357,7 +357,7 @@ Exe turun dari 93,4 MB menjadi 69,5 MB tanpa pasang apa pun dan tanpa trimming a
 - Tes: `UpdateTests`, `AiCacheTests` (Core), `UpdateViewModelTests` dan dua tes hapus-cache di `AiViewModelTests` (App), memakai `HttpMessageHandler` tiruan dan folder sandbox.
 
 *Screenshot*
-- README memakai screenshot baru (Inggris, tema gelap, satu terang) dan GIF demo baru, dibuat dari exe hasil `build/publish.ps1`, tanpa menekan Bersihkan atau Pindahkan. Nama pengguna di path disamarkan.
+- README memakai screenshot baru (Inggris, tema gelap, satu terang) dan GIF demo baru, dibuat `build/make-screenshots.ps1` (UI Automation; GIF oleh `build/make-gif.py`) dari exe hasil `build/publish.ps1`, tanpa menekan Bersihkan atau Pindahkan. Aplikasi dijalankan dengan `USERPROFILE`, `LOCALAPPDATA`, `APPDATA`, dan `TEMP` ke profil demo `C:\DemoProfile` (cache, setelan, log, runtime, dan cache AI semuanya data demo) serta `D:\DemoProjects`. Teks yang memuat nama pengguna diburamkan.
 
 ## 9. Di luar cakupan v1
 
