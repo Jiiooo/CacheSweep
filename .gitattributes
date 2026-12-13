@@ -1,0 +1,10 @@
+# Text files are stored with LF in the repository, so Windows (CRLF) and other checkouts do not show
+# every file as changed. Visual Studio and PowerShell files are checked out with CRLF.
+* text=auto
+*.sln text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.gif binary
+*.ico binary
+*.exe binary
+*.zip binary
